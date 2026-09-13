@@ -1,0 +1,137 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  darkMode: ['class'],
+  content: [
+    './pages/**/*.{ts,tsx}',
+    './components/**/*.{ts,tsx}',
+    './app/**/*.{ts,tsx}',
+    './lib/**/*.{ts,tsx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        // GoldenCraft Noir Luxe — Core Palette
+        gc: {
+          background: '#F7F6F2',
+          surface: '#FFFFFF',
+          'surface-muted': '#ECEAE4',
+          black: '#161616',
+          'black-soft': '#1B1B1A',
+          text: '#161616',
+          'text-muted': '#68645D',
+          gold: '#C8A24A',
+          'gold-light': '#E1C46A',
+          'gold-dark': '#A8832A',
+          border: '#D9D5CC',
+          white: '#FFFFFF',
+          ivory: '#F7F6F2',
+          charcoal: '#2C2C2B',
+          champagne: '#D6B45C',
+        },
+        // Semantic aliases
+        background: 'var(--gc-background)',
+        foreground: 'var(--gc-text)',
+        border: 'var(--gc-border)',
+        accent: 'var(--gc-gold)',
+      },
+      fontFamily: {
+        display: ['var(--font-display)', 'Georgia', '"Times New Roman"', 'serif'],
+        body: ['var(--font-body)', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-body)', 'Inter', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-display)', 'Georgia', 'serif'],
+      },
+      fontSize: {
+        'hero': ['clamp(3rem,7vw,6.75rem)', { lineHeight: '1.0', letterSpacing: '-0.03em' }],
+        'display': ['clamp(2rem,4vw,4rem)', { lineHeight: '1.1', letterSpacing: '-0.02em' }],
+        'headline': ['clamp(1.5rem,3vw,2.5rem)', { lineHeight: '1.2', letterSpacing: '-0.015em' }],
+        'product-title': ['1.125rem', { lineHeight: '1.4', letterSpacing: '0' }],
+        'eyebrow': ['0.6875rem', { lineHeight: '1', letterSpacing: '0.18em' }],
+        'caption': ['0.8125rem', { lineHeight: '1.5', letterSpacing: '0.01em' }],
+      },
+      spacing: {
+        'xs': '6px',
+        'sm': '12px',
+        'md': '20px',
+        'lg': '32px',
+        'xl': '64px',
+        '2xl': '112px',
+        '3xl': '160px',
+      },
+      borderRadius: {
+        'none': '0',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '18px',
+        'pill': '9999px',
+      },
+      transitionTimingFunction: {
+        'luxury': 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+        'luxury-in': 'cubic-bezier(0.55, 0.055, 0.675, 0.19)',
+        'luxury-out': 'cubic-bezier(0.215, 0.61, 0.355, 1)',
+      },
+      transitionDuration: {
+        '400': '400ms',
+        '600': '600ms',
+        '800': '800ms',
+        '1200': '1200ms',
+      },
+      animation: {
+        'slide-right': 'slideRight 40s linear infinite',
+        'fade-up': 'fadeUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both',
+        'fade-in': 'fadeIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) both',
+        'gold-shimmer': 'goldShimmer 3s ease-in-out infinite',
+        'marquee': 'marquee 30s linear infinite',
+      },
+      keyframes: {
+        slideRight: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
+        fadeUp: {
+          '0%': { opacity: '0', transform: 'translateY(24px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        fadeIn: {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        goldShimmer: {
+          '0%, 100%': { opacity: '0.8' },
+          '50%': { opacity: '1' },
+        },
+        marquee: {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
+      },
+      boxShadow: {
+        'luxury': '0 4px 24px rgba(22, 22, 22, 0.08)',
+        'luxury-lg': '0 8px 48px rgba(22, 22, 22, 0.12)',
+        'luxury-xl': '0 16px 80px rgba(22, 22, 22, 0.16)',
+        'gold': '0 0 24px rgba(200, 162, 74, 0.2)',
+        'gold-lg': '0 0 48px rgba(200, 162, 74, 0.3)',
+        'card': '0 2px 12px rgba(22, 22, 22, 0.06), 0 1px 3px rgba(22, 22, 22, 0.04)',
+        'card-hover': '0 8px 32px rgba(22, 22, 22, 0.1), 0 2px 8px rgba(22, 22, 22, 0.06)',
+      },
+      backgroundImage: {
+        'gold-gradient': 'linear-gradient(135deg, #C8A24A 0%, #E1C46A 50%, #C8A24A 100%)',
+        'gold-horizontal': 'linear-gradient(90deg, #A8832A, #E1C46A, #C8A24A, #D6B45C, #A8832A)',
+        'noir-gradient': 'linear-gradient(180deg, #111111 0%, #1B1B1A 100%)',
+        'ivory-gradient': 'linear-gradient(180deg, #F7F6F2 0%, #ECEAE4 100%)',
+        'editorial-overlay': 'linear-gradient(to right, rgba(22,22,22,0.7) 0%, rgba(22,22,22,0.3) 60%, transparent 100%)',
+      },
+      zIndex: {
+        'behind': '-1',
+        'base': '0',
+        'raised': '10',
+        'dropdown': '100',
+        'sticky': '200',
+        'overlay': '300',
+        'modal': '400',
+        'toast': '500',
+      },
+    },
+  },
+  plugins: [require('tailwindcss-animate')],
+};

@@ -1,0 +1,125 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // =========================================================
+    // HELPER FUNCTIONS
+    // =========================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function isContentEditor() {
+      return isAuthenticated()
+        && request.auth.token.role in ['content_editor', 'admin', 'super_admin'];
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.role in ['admin', 'super_admin'];
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    function isVideo() {
+      return request.resource.contentType.matches('video/.*');
+    }
+
+    function isPDF() {
+      return request.resource.contentType == 'application/pdf';
+    }
+
+    // Max image: 10MB
+    function isValidImageSize() {
+      return request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    // Max video: 100MB
+    function isValidVideoSize() {
+      return request.resource.size <= 100 * 1024 * 1024;
+    }
+
+    // =========================================================
+    // PRODUCT IMAGES — Public read, content editor write
+    // =========================================================
+    match /products/{productId}/{fileName} {
+      allow read: if true;
+      allow write: if isContentEditor()
+        && (isImage() || isVideo())
+        && (isValidImageSize() || isValidVideoSize());
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================
+    // COLLECTION IMAGES — Public read, content editor write
+    // =========================================================
+    match /collections/{collectionId}/{fileName} {
+      allow read: if true;
+      allow write: if isContentEditor() && isImage() && isValidImageSize();
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================
+    // GUIDE IMAGES — Public read, content editor write
+    // =========================================================
+    match /guides/{guideId}/{fileName} {
+      allow read: if true;
+      allow write: if isContentEditor() && isImage() && isValidImageSize();
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================
+    // EVENT IMAGES — Public read, content editor write
+    // =========================================================
+    match /events/{eventId}/{fileName} {
+      allow read: if true;
+      allow write: if isContentEditor() && isImage() && isValidImageSize();
+      allow delete: if isAdmin();
+    }
+
+    // =========================================================
+    // STORE IMAGES — Public read
+    // =========================================================
+    match /stores/{storeId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() && isImage() && isValidImageSize();
+    }
+
+    // =========================================================
+    // CERTIFICATES — Authenticated read only
+    // =========================================================
+    match /certificates/{productId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() && isPDF();
+    }
+
+    // =========================================================
+    // USER AVATARS — Own read/write
+    // =========================================================
+    match /users/{userId}/avatar/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) && isImage() && isValidImageSize();
+      allow delete: if isOwner(userId) || isAdmin();
+    }
+
+    // =========================================================
+    // OG / PUBLIC ASSETS — Public read, admin write
+    // =========================================================
+    match /public/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
