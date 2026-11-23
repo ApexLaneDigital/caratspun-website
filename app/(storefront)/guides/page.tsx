@@ -1,4 +1,4 @@
-// GoldenCraft — /guides page (Server Component)
+// Caratspun — /guides page (Server Component)
 // Buying Guides landing page
 
 import type { Metadata } from 'next';
@@ -6,17 +6,17 @@ import Link from 'next/link';
 import { Clock, ArrowRight, ChevronDown } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Buying Guides | GoldenCraft',
+  title: 'Buying Guides | Caratspun',
   description:
-    'Before you buy jewellery, read the GoldenCraft guides. Everything you need to know about diamonds, gold purity, gemstone quality and how to make a confident purchase.',
+    'Before you buy jewellery, read the Caratspun guides. Everything you need to know about diamonds, gold purity, gemstone quality and how to make a confident purchase.',
   alternates: {
-    canonical: 'https://goldencraft.com/guides',
+    canonical: 'https://caratspun.com/guides',
   },
   openGraph: {
-    title: 'The GoldenCraft Buying Guide',
+    title: 'The Caratspun Buying Guide',
     description:
       'Expert guidance on diamonds, gold, gemstones and silver. Make every purchase with confidence.',
-    url: 'https://goldencraft.com/guides',
+    url: 'https://caratspun.com/guides',
   },
 };
 
@@ -29,10 +29,10 @@ const guides = [
     slug: 'diamond',
     title: 'The Diamond Guide',
     description:
-      'Understand the 4Cs — Cut, Colour, Clarity and Carat — and how to choose a diamond that delivers maximum beauty at your budget. Includes certification, shape comparisons and GoldenCraft grading.',
+      'Understand the 4Cs — Cut, Colour, Clarity and Carat — and how to choose a diamond that delivers maximum beauty at your budget. Includes certification, shape comparisons and Caratspun grading.',
     readingTime: 5,
-    bg: '#1A1A2E',
-    accent: '#D0D8FF',
+    bg: '#0D47A1',
+    accent: '#D8C49A',
     icon: '💎',
     category: 'Diamond',
   },
@@ -42,8 +42,8 @@ const guides = [
     description:
       'From 14K to 24K, yellow to rose — learn what gold purity means, how it affects durability and colour, and which karat is right for everyday wear versus special occasions.',
     readingTime: 4,
-    bg: '#1C1500',
-    accent: '#E1C46A',
+    bg: '#B8975A',
+    accent: '#B8975A',
     icon: '✨',
     category: 'Gold',
   },
@@ -53,8 +53,8 @@ const guides = [
     description:
       'Rubies, emeralds, sapphires and more. Discover how to evaluate colour, clarity, origin and treatment in coloured gemstones, and what makes a stone truly rare.',
     readingTime: 6,
-    bg: '#0A2A1A',
-    accent: '#50C878',
+    bg: '#0D47A1',
+    accent: '#D8C49A',
     icon: '🌿',
     category: 'Gemstone',
   },
@@ -64,8 +64,8 @@ const guides = [
     description:
       'Sterling silver, 925 hallmarks and platinum purity explained. Understand the difference between white metals, how to care for them and when to choose silver versus white gold versus platinum.',
     readingTime: 3,
-    bg: '#1C1C1C',
-    accent: '#C8C8C8',
+    bg: '#0D47A1',
+    accent: '#B8975A',
     icon: '🔗',
     category: 'Silver & Platinum',
   },
@@ -89,8 +89,8 @@ const faqs = [
     a: 'Prioritise Cut above all other Cs — a well-cut diamond sparkles even at lower colour and clarity grades. Then consider Colour (D–G is colourless to near-colourless) and Clarity (VS1–SI1 is eye-clean for most shapes). Carat determines size; note that a higher-cut-grade stone will appear larger and more brilliant than a heavier, poorly-cut stone. Always ask for a GIA or IGI certificate.',
   },
   {
-    q: 'Are GoldenCraft diamonds ethically sourced?',
-    a: 'Yes. Every diamond sold by GoldenCraft is certified conflict-free under the Kimberley Process Certification Scheme. We source from IGI and GIA certified merchants who follow full chain-of-custody traceability. Natural diamonds only — we do not sell lab-grown diamonds.',
+    q: 'Are Caratspun diamonds ethically sourced?',
+    a: 'Yes. Every diamond sold by Caratspun is certified conflict-free under the Kimberley Process Certification Scheme. We source from IGI and GIA certified merchants who follow full chain-of-custody traceability. Natural diamonds only — we do not sell lab-grown diamonds.',
   },
   {
     q: 'What gemstones are considered the most valuable?',
@@ -98,7 +98,7 @@ const faqs = [
   },
   {
     q: 'How should I care for my jewellery?',
-    a: 'Store each piece separately in a soft pouch or compartmentised jewellery box to prevent scratching. Remove jewellery before swimming (chlorine and saltwater corrode metals and affect stones), exercising and applying cosmetics or perfume. Clean gold jewellery with mild soap, warm water and a soft brush. For diamond jewellery, a periodic professional clean at your GoldenCraft store is recommended. Avoid ultrasonic cleaners for emeralds and pearls — they are sensitive to vibration.',
+    a: 'Store each piece separately in a soft pouch or compartmentised jewellery box to prevent scratching. Remove jewellery before swimming (chlorine and saltwater corrode metals and affect stones), exercising and applying cosmetics or perfume. Clean gold jewellery with mild soap, warm water and a soft brush. For diamond jewellery, a periodic professional clean at your Caratspun store is recommended. Avoid ultrasonic cleaners for emeralds and pearls — they are sensitive to vibration.',
   },
 ];
 
@@ -149,8 +149,8 @@ export default function GuidesPage() {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://goldencraft.com' },
-      { '@type': 'ListItem', position: 2, name: 'Guides', item: 'https://goldencraft.com/guides' },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://caratspun.com' },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: 'https://caratspun.com/guides' },
     ],
   };
 
@@ -164,7 +164,7 @@ export default function GuidesPage() {
       {/* Editorial banner */}
       <section
         className="relative pt-[130px] pb-20"
-        style={{ backgroundColor: '#F7F6F2' }}
+        style={{ backgroundColor: 'var(--gc-background)' }}
         aria-labelledby="guides-heading"
       >
         <div className="gc-container">
@@ -174,7 +174,7 @@ export default function GuidesPage() {
             className="gc-hero-title text-balance max-w-[14ch]"
             style={{ color: 'var(--gc-text)' }}
           >
-            The GoldenCraft Guide
+            The Caratspun Guide
           </h1>
           <p
             className="mt-6 text-[1rem] leading-[1.75] max-w-[520px]"

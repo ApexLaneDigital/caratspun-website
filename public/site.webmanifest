@@ -1,0 +1,13 @@
+{
+  "name": "Caratspun Jewellery",
+  "short_name": "Caratspun",
+  "description": "Luxury gold, diamond, and gemstone jewellery. Manufacturer-direct.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#240101",
+  "theme_color": "#5C0B0C",
+  "icons": [
+    { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

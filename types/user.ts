@@ -1,4 +1,4 @@
-// GoldenCraft - User Types
+// Carat Spun - User Types
 
 export type UserRole =
   | "customer"

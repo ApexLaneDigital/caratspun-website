@@ -7,7 +7,7 @@ import { ArrowRight } from 'lucide-react';
 export function FinalCTA() {
   return (
     <section
-      className="relative overflow-hidden py-28 md:py-40"
+      className="home-tone-dark relative overflow-hidden py-28 md:py-40"
       style={{ backgroundColor: 'var(--gc-background)' }}
       aria-labelledby="final-cta-heading"
     >
@@ -24,7 +24,7 @@ export function FinalCTA() {
 
       <div className="gc-container relative">
         <div className="text-center max-w-[680px] mx-auto">
-          {/* Gold divider */}
+          {/* Gold & Amber divider */}
           <motion.div
             className="flex items-center gap-4 justify-center mb-10"
             initial={{ opacity: 0, scaleX: 0 }}
@@ -33,20 +33,20 @@ export function FinalCTA() {
             transition={{ duration: 1, ease: [0.25, 0.46, 0.45, 0.94] }}
             aria-hidden="true"
           >
-            <div className="h-[1px] w-16" style={{ backgroundColor: 'var(--gc-gold)', opacity: 0.4 }} />
-            <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--gc-gold)' }} />
-            <div className="h-[1px] w-16" style={{ backgroundColor: 'var(--gc-gold)', opacity: 0.4 }} />
+            <div className="h-[1px] w-20 bg-gradient-to-r from-transparent to-[#0D47A1]" />
+            <div className="w-2 h-2 rounded-full bg-[#B8975A] ring-2 ring-[#0D47A1]/30" />
+            <div className="h-[1px] w-20 bg-gradient-to-l from-transparent to-[#0D47A1]" />
           </motion.div>
 
-          <motion.p
-            className="gc-eyebrow mb-5"
+          <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
+            className="mb-5"
           >
-            GoldenCraft
-          </motion.p>
+            <span className="gc-badge gc-badge-garnet">Caratspun Atelier</span>
+          </motion.div>
 
           <motion.h2
             id="final-cta-heading"
@@ -59,7 +59,7 @@ export function FinalCTA() {
           >
             Crafted for
             <br />
-            <span style={{ fontStyle: 'italic', color: 'var(--gc-gold)' }}>
+            <span className="gc-ruby-gradient-text italic">
               Your Story.
             </span>
           </motion.h2>
@@ -75,7 +75,7 @@ export function FinalCTA() {
             Some becomes part of the story.
             <br />
             <br />
-            Discover GoldenCraft — where the manufacturer meets the wearer.
+            Discover Caratspun — where the manufacturer meets the wearer.
           </motion.p>
 
           <motion.div
@@ -87,7 +87,7 @@ export function FinalCTA() {
           >
             <Link
               href="/shop"
-              className="btn-primary group flex items-center gap-2"
+              className="btn-garnet group flex items-center gap-2"
             >
               Explore Jewellery
               <ArrowRight

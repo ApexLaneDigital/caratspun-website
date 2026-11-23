@@ -47,8 +47,7 @@ export function CartDrawer() {
 
           {/* Drawer */}
           <motion.div
-            className="fixed top-0 right-0 bottom-0 z-[500] w-full max-w-[420px] flex flex-col shadow-2xl"
-            style={{ backgroundColor: 'var(--gc-surface)' }}
+            className="fixed top-0 right-0 bottom-0 z-[500] w-full max-w-[420px] flex flex-col shadow-2xl bg-white/94 backdrop-blur-xl border-l border-[#90CAF9]/40"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -58,9 +57,9 @@ export function CartDrawer() {
             aria-label="Shopping bag"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--gc-border)]">
+            <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--gc-border)] bg-white/60 backdrop-blur-md">
               <div className="flex items-center gap-3">
-                <ShoppingBag size={18} strokeWidth={1.5} style={{ color: 'var(--gc-gold)' }} />
+                <ShoppingBag size={18} strokeWidth={1.5} className="text-[#0D47A1]" />
                 <h2
                   className="text-lg font-light"
                   style={{ fontFamily: 'var(--font-display)', color: 'var(--gc-text)' }}
@@ -68,14 +67,14 @@ export function CartDrawer() {
                   Your Bag
                 </h2>
                 {itemCount > 0 && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-[var(--gc-surface-muted)] text-[var(--gc-text-muted)]">
+                  <span className="gc-badge gc-badge-amber text-[0.625rem] px-2 py-0.5">
                     {itemCount}
                   </span>
                 )}
               </div>
               <button
                 onClick={closeCart}
-                className="w-9 h-9 flex items-center justify-center rounded-sm hover:bg-[var(--gc-surface-muted)] transition-colors"
+                className="w-9 h-9 flex items-center justify-center rounded-sm hover:bg-[#E3F2FD] text-[#0D47A1] transition-colors"
                 aria-label="Close bag"
               >
                 <X size={18} strokeWidth={1.5} />
@@ -84,17 +83,20 @@ export function CartDrawer() {
 
             {/* Free shipping progress */}
             {subtotal > 0 && (
-              <div className="px-6 py-3 bg-[var(--gc-surface-muted)] border-b border-[var(--gc-border)]">
+              <div className="px-6 py-3.5 bg-gradient-to-r from-white to-[#E3F2FD]/80 border-b border-[var(--gc-border)]">
                 {freeShippingRemaining > 0 ? (
                   <p className="text-xs text-[var(--gc-text-muted)]">
-                    Add <strong className="text-[var(--gc-text)]">{formatPrice(freeShippingRemaining)}</strong> more for free shipping
+                    Add <strong className="text-[#0D47A1] font-semibold">{formatPrice(freeShippingRemaining)}</strong> more for complimentary delivery
                   </p>
                 ) : (
-                  <p className="text-xs font-[500] text-green-700">✓ You qualify for free shipping!</p>
+                  <p className="text-xs font-[600] text-[#0D47A1] flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#2196F3] animate-pulse" />
+                    You qualify for complimentary insured delivery!
+                  </p>
                 )}
-                <div className="mt-2 h-0.5 bg-[var(--gc-border)] rounded-full overflow-hidden">
+                <div className="mt-2 h-1.5 bg-[#E3F2FD] rounded-full overflow-hidden border border-[#90CAF9]/30">
                   <div
-                    className="h-full bg-[var(--gc-gold)] rounded-full transition-all duration-500"
+                    className="h-full bg-gradient-to-r from-[#0D47A1] via-[#2196F3] to-[#90CAF9] rounded-full transition-all duration-500"
                     style={{ width: `${Math.min(100, (subtotal / shippingThreshold) * 100)}%` }}
                   />
                 </div>
@@ -119,7 +121,7 @@ export function CartDrawer() {
                       <div className="relative w-20 h-24 flex-shrink-0 bg-[var(--gc-surface-muted)] rounded-sm overflow-hidden">
                         <Image
                           src={item.productImage || '/images/placeholder-product.jpg'}
-                          alt={item.productName}
+                          alt={item.productName || (item as any).name || 'Caratspun cart item'}
                           fill
                           className="object-cover"
                           sizes="80px"
@@ -193,7 +195,7 @@ export function CartDrawer() {
                 <Link
                   href="/checkout"
                   onClick={closeCart}
-                  className="btn-primary w-full flex items-center justify-center gap-2"
+                  className="btn-garnet w-full flex items-center justify-center gap-2"
                 >
                   Proceed to Checkout
                   <ArrowRight size={14} />

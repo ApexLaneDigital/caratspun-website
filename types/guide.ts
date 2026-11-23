@@ -1,4 +1,4 @@
-// GoldenCraft - Guide / Education Types
+// Carat Spun - Guide / Education Types
 
 export type GuideCategory =
   | "diamond"

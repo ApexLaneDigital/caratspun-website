@@ -2,6 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useAuth } from './AuthProvider';
+import { db } from '@/lib/firebase/client';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 
 interface WishlistContextType {
   wishlistIds: string[];
@@ -18,33 +20,101 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // In a real app, this would fetch from Firestore based on the user's ID
+  // Sync wishlist from local storage and Firestore
   useEffect(() => {
-    const loadWishlist = () => {
+    let isCancelled = false;
+
+    async function loadWishlist() {
       setLoading(true);
+      let initialIds: string[] = [];
+
       if (user) {
-        // Mock fetch from db
         const saved = localStorage.getItem(`gc_wishlist_${user.uid}`);
-        if (saved) setWishlistIds(JSON.parse(saved));
+        if (saved) {
+          try {
+            initialIds = JSON.parse(saved);
+          } catch {
+            initialIds = [];
+          }
+        }
+        setWishlistIds(initialIds);
+
+        // Fetch user wishlist from Firestore
+        try {
+          const userDocRef = doc(db, 'users', user.uid);
+          const snap = await getDoc(userDocRef);
+          if (snap.exists() && !isCancelled) {
+            const data = snap.data();
+            const remoteIds: string[] = Array.isArray(data.wishlistIds) ? data.wishlistIds : [];
+            const merged = Array.from(new Set([...initialIds, ...remoteIds]));
+            setWishlistIds(merged);
+            localStorage.setItem(`gc_wishlist_${user.uid}`, JSON.stringify(merged));
+
+            // Sync back merged set to Firestore if local items were newly merged
+            if (merged.length !== remoteIds.length) {
+              await setDoc(
+                userDocRef,
+                { wishlistIds: merged, updatedAt: new Date().toISOString() },
+                { merge: true }
+              );
+            }
+          }
+        } catch (err) {
+          console.warn('[wishlist] Firestore load warning:', err);
+        }
       } else {
-        // Guest fallback (optional)
         const saved = localStorage.getItem('gc_wishlist_guest');
-        if (saved) setWishlistIds(JSON.parse(saved));
+        if (saved) {
+          try {
+            initialIds = JSON.parse(saved);
+          } catch {
+            initialIds = [];
+          }
+        }
+        if (!isCancelled) {
+          setWishlistIds(initialIds);
+        }
       }
-      setLoading(false);
+
+      if (!isCancelled) {
+        setLoading(false);
+      }
+    }
+
+    void loadWishlist();
+
+    return () => {
+      isCancelled = true;
     };
-    
-    loadWishlist();
   }, [user]);
 
   const saveToStorage = (newIds: string[]) => {
     setWishlistIds(newIds);
     if (user) {
-      localStorage.setItem(`gc_wishlist_${user.uid}`, JSON.stringify(newIds));
-      // In a real app, also sync to Firestore:
-      // updateDoc(doc(db, 'users', user.uid), { wishlistIds: newIds });
+      try {
+        localStorage.setItem(`gc_wishlist_${user.uid}`, JSON.stringify(newIds));
+      } catch {
+        // storage quota
+      }
+      // Sync to Firestore
+      try {
+        const userDocRef = doc(db, 'users', user.uid);
+        void setDoc(
+          userDocRef,
+          { wishlistIds: newIds, updatedAt: new Date().toISOString() },
+          { merge: true }
+        ).catch((err) => {
+          console.warn('[wishlist] Firestore save warning:', err);
+        });
+      } catch (err) {
+        console.warn('[wishlist] Firestore sync error:', err);
+      }
     } else {
-      localStorage.setItem('gc_wishlist_guest', JSON.stringify(newIds));
+      try {
+        localStorage.setItem('gc_wishlist_guest', JSON.stringify(newIds));
+      } catch {
+        // storage quota
+      }
     }
   };
 
@@ -55,7 +125,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   };
 
   const removeFromWishlist = (productId: string) => {
-    saveToStorage(wishlistIds.filter(id => id !== productId));
+    saveToStorage(wishlistIds.filter((id) => id !== productId));
   };
 
   const isInWishlist = (productId: string) => {
@@ -63,7 +133,9 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <WishlistContext.Provider value={{ wishlistIds, addToWishlist, removeFromWishlist, isInWishlist, loading }}>
+    <WishlistContext.Provider
+      value={{ wishlistIds, addToWishlist, removeFromWishlist, isInWishlist, loading }}
+    >
       {children}
     </WishlistContext.Provider>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-// GoldenCraft — ShopClient (Client Component)
+// Caratspun — ShopClient (Client Component)
 // Handles: filter sidebar, sort bar, mobile filter drawer, product grid (skeleton).
 
 import { useState, useCallback, useEffect } from 'react';
@@ -160,6 +160,25 @@ function parseSearchParams(sp: URLSearchParams): {
     const vals = sp.getAll(key);
     if (vals.length) filters[key] = vals;
   });
+
+  // Support parameter aliases: ?type=rings -> category=rings
+  const typeVals = sp.getAll('type');
+  if (typeVals.length) {
+    filters.category = Array.from(new Set([...filters.category, ...typeVals]));
+  }
+
+  // Support parameter aliases: ?gemstone= -> material=gemstone
+  const gemstoneVals = sp.getAll('gemstone');
+  if (gemstoneVals.length) {
+    filters.material = Array.from(new Set([...filters.material, 'gemstone']));
+  }
+
+  // Support parameter aliases: ?metal= -> material=metal
+  const metalVals = sp.getAll('metal');
+  if (metalVals.length) {
+    filters.material = Array.from(new Set([...filters.material, ...metalVals]));
+  }
+
   const sort = (sp.get('sort') as ProductSortOption) ?? 'recommended';
   return { filters, sort };
 }
@@ -237,10 +256,10 @@ function FilterGroupPanel({ group, active, onToggle }: FilterGroupPanelProps) {
                       className="w-4 h-4 shrink-0 rounded-sm border flex items-center justify-center transition-all duration-200"
                       style={{
                         borderColor: isActive
-                          ? 'var(--gc-gold)'
+                          ? '#0D47A1'
                           : 'var(--gc-border)',
                         backgroundColor: isActive
-                          ? 'var(--gc-gold)'
+                          ? '#0D47A1'
                           : 'transparent',
                       }}
                     >
@@ -249,12 +268,12 @@ function FilterGroupPanel({ group, active, onToggle }: FilterGroupPanelProps) {
                       )}
                     </button>
                     <span
-                      className="text-[0.8125rem] leading-none transition-colors duration-200 group-hover/check:text-[var(--gc-gold)]"
+                      className="text-[0.8125rem] leading-none transition-colors duration-200 group-hover/check:text-gc-garnet"
                       style={{
                         color: isActive
-                          ? 'var(--gc-text)'
-                          : 'var(--gc-text-muted)',
-                        fontWeight: isActive ? 500 : 400,
+                          ? '#0D47A1'
+                          : 'var(--gc-text)',
+                        fontWeight: isActive ? 600 : 400,
                       }}
                     >
                       {opt.label}
@@ -450,8 +469,7 @@ export function ShopClient({ initialParams }: ShopClientProps) {
           Filters
           {hasActive && (
             <span
-              className="inline-flex items-center justify-center w-5 h-5 rounded-full text-white text-[0.5625rem]"
-              style={{ backgroundColor: 'var(--gc-gold)' }}
+              className="inline-flex items-center justify-center w-5 h-5 rounded-full text-white text-[0.5625rem] bg-gradient-to-r from-gc-garnet to-gc-ruby shadow-xs font-semibold"
             >
               {activePills.length}
             </span>
@@ -475,7 +493,7 @@ export function ShopClient({ initialParams }: ShopClientProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2 }}
-                className="absolute right-0 top-full mt-2 w-52 rounded-sm shadow-luxury-lg border z-[200] overflow-hidden"
+                className="absolute right-0 top-full mt-2 w-52 rounded-sm shadow-garnet border z-[200] overflow-hidden"
                 style={{
                   backgroundColor: 'var(--gc-surface)',
                   borderColor: 'var(--gc-border)',
@@ -492,16 +510,17 @@ export function ShopClient({ initialParams }: ShopClientProps) {
                     style={{
                       color:
                         sort === opt.value
-                          ? 'var(--gc-gold)'
+                          ? '#0D47A1'
                           : 'var(--gc-text)',
                       backgroundColor:
                         sort === opt.value
-                          ? 'rgba(200,162,74,0.06)'
+                          ? 'rgba(92,11,12,0.06)'
                           : 'transparent',
+                      fontWeight: sort === opt.value ? 600 : 400,
                     }}
                   >
                     {opt.label}
-                    {sort === opt.value && <Check size={12} />}
+                    {sort === opt.value && <Check size={12} className="text-gc-garnet" />}
                   </button>
                 ))}
               </motion.div>
@@ -580,7 +599,7 @@ export function ShopClient({ initialParams }: ShopClientProps) {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -6 }}
                             transition={{ duration: 0.2 }}
-                            className="absolute right-0 top-full mt-2 w-52 rounded-sm shadow-luxury-lg border z-[100] overflow-hidden"
+                            className="absolute right-0 top-full mt-2 w-52 rounded-sm shadow-garnet border z-[100] overflow-hidden"
                             style={{
                               backgroundColor: 'var(--gc-surface)',
                               borderColor: 'var(--gc-border)',
@@ -597,16 +616,17 @@ export function ShopClient({ initialParams }: ShopClientProps) {
                                 style={{
                                   color:
                                     sort === opt.value
-                                      ? 'var(--gc-gold)'
+                                      ? '#0D47A1'
                                       : 'var(--gc-text)',
                                   backgroundColor:
                                     sort === opt.value
-                                      ? 'rgba(200,162,74,0.06)'
+                                      ? 'rgba(92,11,12,0.06)'
                                       : 'transparent',
+                                  fontWeight: sort === opt.value ? 600 : 400,
                                 }}
                               >
                                 {opt.label}
-                                {sort === opt.value && <Check size={12} />}
+                                {sort === opt.value && <Check size={12} className="text-gc-garnet" />}
                               </button>
                             ))}
                           </motion.div>
@@ -667,12 +687,7 @@ export function ShopClient({ initialParams }: ShopClientProps) {
                     <button
                       key={`${pill.key}-${pill.value}`}
                       onClick={() => handleRemovePill(pill.key, pill.value)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-[0.6875rem] font-[500] tracking-[0.08em] uppercase border rounded-sm transition-all duration-200 hover:border-[var(--gc-gold)] hover:text-[var(--gc-gold)]"
-                      style={{
-                        borderColor: 'var(--gc-border)',
-                        color: 'var(--gc-text)',
-                        backgroundColor: 'var(--gc-surface)',
-                      }}
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-[0.6875rem] font-[500] tracking-[0.08em] uppercase border rounded-sm transition-all duration-200 border-gc-garnet/40 bg-[#FFFFFF] text-gc-garnet hover:bg-gc-garnet hover:text-white shadow-xs"
                     >
                       {pill.label}
                       <X size={10} strokeWidth={2.5} aria-hidden="true" />
@@ -681,8 +696,7 @@ export function ShopClient({ initialParams }: ShopClientProps) {
 
                   <button
                     onClick={handleClearAll}
-                    className="px-3 py-1.5 text-[0.6875rem] font-[400] tracking-[0.08em] uppercase transition-colors duration-200 underline"
-                    style={{ color: 'var(--gc-text-muted)' }}
+                    className="px-3 py-1.5 text-[0.6875rem] font-[500] tracking-[0.08em] uppercase transition-colors duration-200 text-gc-garnet hover:text-gc-ruby underline"
                   >
                     Clear all
                   </button>
@@ -802,7 +816,7 @@ export function ShopClient({ initialParams }: ShopClientProps) {
               >
                 <button
                   onClick={() => setMobileFiltersOpen(false)}
-                  className="btn-primary w-full"
+                  className="btn-garnet w-full"
                 >
                   View Results
                 </button>

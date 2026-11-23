@@ -1,4 +1,4 @@
-// GoldenCraft - Event Types
+// Carat Spun - Event Types
 
 export type EventStatus = "upcoming" | "live" | "completed" | "cancelled";
 

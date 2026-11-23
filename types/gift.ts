@@ -1,4 +1,4 @@
-// GoldenCraft - Gift Types
+// Carat Spun - Gift Types
 
 export type GiftRecipient =
   | "mother"

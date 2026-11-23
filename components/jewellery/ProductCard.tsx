@@ -136,20 +136,20 @@ export function ProductCard({ product, priority = false, className = '' }: Produ
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-2 z-10">
           {product.newArrival && (
-            <span className="gc-badge gc-badge-gold text-[0.5rem]">New</span>
+            <span className="gc-badge gc-badge-amber text-[0.5rem]">New</span>
           )}
           {product.bestseller && (
-            <span className="gc-badge text-[0.5rem] border-[var(--gc-text)] text-[var(--gc-text)] bg-white">
+            <span className="gc-badge gc-badge-garnet text-[0.5rem]">
               Bestseller
             </span>
           )}
           {hasDiscount && (
-            <span className="px-2 py-0.5 text-[0.5rem] font-[500] tracking-wider bg-red-600 text-white uppercase">
+            <span className="gc-badge gc-badge-ruby text-[0.5rem]">
               -{discountPercent}%
             </span>
           )}
           {product.certification && (
-            <span className="flex items-center gap-1 gc-badge gc-badge-gold text-[0.5rem]">
+            <span className="flex items-center gap-1 gc-badge gc-badge-copper text-[0.5rem]">
               <Award size={8} /> Certified
             </span>
           )}
@@ -165,8 +165,8 @@ export function ProductCard({ product, priority = false, className = '' }: Produ
             }}
             className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 shadow-card ${
               wishlisted
-                ? 'bg-[var(--gc-gold)] text-white'
-                : 'bg-white text-[var(--gc-text)] hover:bg-[var(--gc-gold)] hover:text-white'
+                ? 'bg-[#0D47A1] text-[#FFFFFF] ring-1 ring-[#B8975A]'
+                : 'bg-white text-[var(--gc-text)] hover:bg-[#0D47A1] hover:text-[#FFFFFF]'
             }`}
             aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
             aria-pressed={wishlisted}
@@ -181,7 +181,7 @@ export function ProductCard({ product, priority = false, className = '' }: Produ
           {/* Quick view */}
           <Link
             href={`/product/${product.slug}`}
-            className="w-9 h-9 rounded-full bg-white text-[var(--gc-text)] flex items-center justify-center hover:bg-[var(--gc-gold)] hover:text-white transition-all duration-300 shadow-card"
+            className="w-9 h-9 rounded-full bg-white text-[var(--gc-text)] flex items-center justify-center hover:bg-[#0D47A1] hover:text-[#FFFFFF] transition-all duration-300 shadow-card"
             aria-label={`Quick view ${product.name}`}
           >
             <Eye size={14} strokeWidth={1.5} />
@@ -192,10 +192,10 @@ export function ProductCard({ product, priority = false, className = '' }: Produ
         <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-400 ease-luxury z-10">
           <button
             onClick={() => addItem(product)}
-            className="btn-primary w-full text-[0.625rem] py-3 gap-2"
+            className="btn-garnet w-full text-[0.625rem] py-3 gap-2 shadow-sm"
             aria-label={`Add ${product.name} to bag`}
           >
-            <ShoppingBag size={13} strokeWidth={1.5} />
+            <ShoppingBag size={13} strokeWidth={1.5} className="text-[#D8C49A]" />
             Add to Bag
           </button>
         </div>

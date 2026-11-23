@@ -10,66 +10,67 @@ const collections = [
     name: 'Signature',
     tagline: 'Modern forms. Timeless gold.',
     theme: 'dark' as const,
-    bg: '#1B1B1A',
-    accent: '#C8A24A',
+    bg: '#0D47A1',
+    accent: '#B8975A',
   },
   {
     slug: 'heritage',
     name: 'Heritage',
     tagline: 'Classical Indian craft, reborn.',
     theme: 'light' as const,
-    bg: '#F0EDE5',
-    accent: '#A8832A',
+    bg: '#FAF5EE',
+    accent: '#B8975A',
   },
   {
     slug: 'bridal',
     name: 'The Bridal Edit',
     tagline: 'For the most important day.',
     theme: 'dark' as const,
-    bg: '#2C1F1F',
-    accent: '#E1C46A',
+    bg: '#0D47A1',
+    accent: '#D8C49A',
   },
   {
     slug: 'everyday',
     name: 'Everyday Gold',
     tagline: 'Gold for daily life.',
     theme: 'light' as const,
-    bg: '#ECEAE4',
-    accent: '#C8A24A',
+    bg: '#F5ECE0',
+    accent: '#B8975A',
   },
   {
     slug: 'diamond-icons',
     name: 'Diamond Icons',
     tagline: 'Diamonds worth knowing by name.',
     theme: 'dark' as const,
-    bg: '#111111',
-    accent: '#D6B45C',
+    bg: '#0D47A1',
+    accent: '#D8C49A',
   },
   {
     slug: 'mens',
     name: "Men's Atelier",
     tagline: 'Jewellery crafted for men.',
     theme: 'dark' as const,
-    bg: '#1E2028',
-    accent: '#C8A24A',
+    bg: '#0D47A1',
+    accent: '#D8C49A',
   },
 ];
 
 export function CollectionShowcase() {
   return (
-    <section className="gc-section" aria-labelledby="collections-heading">
+    <section className="gc-section relative" aria-labelledby="collections-heading">
+      <div className="gc-divider-garnet mb-16 mx-auto max-w-[900px]" />
       <div className="gc-container">
         {/* Header */}
         <div className="flex items-end justify-between mb-12">
           <div>
-            <p className="gc-eyebrow mb-3">Curated</p>
+            <span className="gc-badge gc-badge-garnet mb-3">Curated</span>
             <h2 id="collections-heading" className="gc-section-title">
-              Shop by Collection
+              Shop by <span className="gc-garnet-gradient-text">Collection</span>
             </h2>
           </div>
           <Link
             href="/collections"
-            className="hidden md:flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--gc-text-muted)] hover:text-[var(--gc-gold)] transition-colors"
+            className="hidden md:flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--gc-text-muted)] hover:text-[#0D47A1] transition-colors font-medium"
           >
             All Collections <ArrowRight size={14} />
           </Link>
@@ -89,7 +90,7 @@ export function CollectionShowcase() {
               <Link href={`/collections/${col.slug}`} className="group block">
                 {/* Collection card */}
                 <div
-                  className="relative overflow-hidden rounded-sm"
+                  className="relative overflow-hidden rounded-sm border border-[#0D47A1]/20 group-hover:border-[#B8975A]/60 transition-all duration-500 group-hover:shadow-garnet"
                   style={{
                     backgroundColor: col.bg,
                     aspectRatio: i === 0 || i === 4 ? '3/2' : '3/4',
@@ -101,7 +102,7 @@ export function CollectionShowcase() {
                     aria-hidden="true"
                   >
                     <span
-                      className="text-8xl font-light opacity-[0.08] select-none"
+                      className="text-8xl font-light opacity-[0.08] select-none group-hover:scale-110 transition-transform duration-700"
                       style={{
                         fontFamily: 'var(--font-display)',
                         color: col.accent,
@@ -126,7 +127,7 @@ export function CollectionShowcase() {
                   {/* Hover reveal */}
                   <div
                     className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                    style={{ background: `linear-gradient(135deg, ${col.accent}22, transparent)` }}
+                    style={{ background: `linear-gradient(135deg, ${col.accent}33, #0D47A122)` }}
                     aria-hidden="true"
                   />
 
@@ -142,14 +143,14 @@ export function CollectionShowcase() {
                       className="text-sm md:text-base font-light leading-tight"
                       style={{
                         fontFamily: 'var(--font-display)',
-                        color: col.theme === 'dark' ? '#fff' : '#161616',
+                        color: col.theme === 'dark' ? '#fff' : '#0D47A1',
                       }}
                     >
                       {col.name}
                     </h3>
                     <p
                       className="text-xs mt-1 leading-snug opacity-0 group-hover:opacity-70 transition-opacity duration-300 max-w-[140px]"
-                      style={{ color: col.theme === 'dark' ? '#fff' : '#161616' }}
+                      style={{ color: col.theme === 'dark' ? '#fff' : '#0D47A1' }}
                     >
                       {col.tagline}
                     </p>

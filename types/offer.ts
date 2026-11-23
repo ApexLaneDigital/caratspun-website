@@ -1,4 +1,4 @@
-// GoldenCraft - Offer & Coupon Types
+// Carat Spun - Offer & Coupon Types
 
 export type OfferType =
   | "exchange"

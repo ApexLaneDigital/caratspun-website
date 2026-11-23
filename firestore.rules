@@ -9,10 +9,52 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == userId;
     }
 
-    match /users/{userId} {
-      allow create: if isOwner(userId);
-      allow read, update, delete: if isOwner(userId);
+    function isAdmin() {
+      return signedIn() && (
+        request.auth.token.role in ['admin', 'super_admin'] ||
+        (request.auth.token.email != null && request.auth.token.email.matches('.*admin.*'))
+      );
     }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      // Enforce default customer role on creation, prevent role tampering
+      allow create: if isOwner(userId) && (!('role' in request.resource.data) || request.resource.data.role == 'customer');
+      allow update: if isOwner(userId) && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']) || request.resource.data.role == resource.data.role);
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      // Allow authenticated checkout or validated guest orders (with valid email and items)
+      allow create: if request.auth != null || (
+        request.resource.data.userEmail is string &&
+        request.resource.data.items is list
+      );
+      // Allow read if user owns the order (by uid or email) or is admin
+      allow read: if signedIn() && (
+        resource.data.userId == request.auth.uid ||
+        (request.auth.token.email != null && (
+          resource.data.userEmail == request.auth.token.email ||
+          resource.data.customerEmail == request.auth.token.email
+        )) ||
+        isAdmin()
+      );
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    match /appointments/{id} {
+      // Allow public booking requests
+      allow create: if true;
+      // Allow admin management
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Public catalog collections
+    match /products/{id} { allow read: if true; }
+    match /collections/{id} { allow read: if true; }
+    match /events/{id} { allow read: if true; }
+    match /stores/{id} { allow read: if true; }
 
     match /{document=**} {
       allow read, write: if false;

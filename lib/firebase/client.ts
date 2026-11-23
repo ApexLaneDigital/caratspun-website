@@ -1,26 +1,46 @@
-// GoldenCraft — Firebase Client SDK
+// Carat Spun — Firebase Client SDK
 // Initialised lazily on the client side only.
 
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getFirestore, setLogLevel, type Firestore } from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
-function requireValue(value: string | undefined, name: string): string {
-  if (!value) {
-    throw new Error(`[firebase/client] Missing required environment variable: ${name}`);
-  }
-  return value;
+// Silence raw internal gRPC connection noise in developer console
+try {
+  setLogLevel('silent');
+} catch {
+  // Ignore in environments where setLogLevel is unsupported
 }
 
+export function isFirebaseConfigured(): boolean {
+  const apiKey =
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY !== undefined
+      ? process.env.NEXT_PUBLIC_FIREBASE_API_KEY
+      : firebaseConfig.apiKey;
+  if (!apiKey) return false;
+  if (
+    apiKey.includes('replace-with') ||
+    apiKey.startsWith('your-') ||
+    apiKey.toLowerCase().includes('placeholder') ||
+    apiKey === 'dummy' ||
+    apiKey.length < 15
+  ) {
+    return false;
+  }
+  return true;
+}
+
+const DEFAULT_PROJECT_ID = 'goldencraft-b89ac';
+
 const firebaseConfig = {
-  apiKey: requireValue(process.env.NEXT_PUBLIC_FIREBASE_API_KEY, 'NEXT_PUBLIC_FIREBASE_API_KEY'),
-  authDomain: requireValue(process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN, 'NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN'),
-  projectId: requireValue(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID, 'NEXT_PUBLIC_FIREBASE_PROJECT_ID'),
-  storageBucket: requireValue(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET, 'NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET'),
-  messagingSenderId: requireValue(process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID, 'NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID'),
-  appId: requireValue(process.env.NEXT_PUBLIC_FIREBASE_APP_ID, 'NEXT_PUBLIC_FIREBASE_APP_ID'),
-  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || 'AIzaSyCsMRWBARQE_0bHpUQQCJzru4yPPNz4JEE',
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || `${DEFAULT_PROJECT_ID}.firebaseapp.com`,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || DEFAULT_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || `${DEFAULT_PROJECT_ID}.firebasestorage.app`,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '953018804513',
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || '1:953018804513:web:7dd29e9df059e50df47660',
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || 'G-RSZ4WYLQH7',
 };
 
 // Singleton — re-use the already-initialised app if present

@@ -16,7 +16,7 @@ const events = [
     title: 'The Signature Trunk Show',
     date: 'September 12, 2026',
     time: '11:00 AM - 8:00 PM',
-    location: 'GoldenCraft Flagship Studio',
+    location: 'Caratspun Flagship Studio',
     description:
       'An intimate preview of our newest gold and diamond pieces before they arrive online. Private styling slots available.',
     action: 'Book a private viewing',
@@ -123,13 +123,13 @@ export function EventsPageClient() {
 
   return (
     <main>
-      <section className="relative overflow-hidden pt-[110px] pb-16 bg-[linear-gradient(180deg,#f7f6f2_0%,#faf8f4_45%,#ffffff_100%)]">
+      <section className="relative overflow-hidden pt-[110px] pb-16 bg-[linear-gradient(180deg,var(--gc-background)_0%,var(--gc-surface-muted)_45%,var(--gc-surface)_100%)]">
         <div
           className="absolute inset-x-0 top-0 h-[420px] opacity-70 pointer-events-none"
           aria-hidden="true"
           style={{
             background:
-              'radial-gradient(circle at 20% 20%, rgba(214,180,87,0.18), transparent 30%), radial-gradient(circle at 80% 10%, rgba(25,25,25,0.08), transparent 28%)',
+              'radial-gradient(circle at 20% 20%, rgba(247,197,137,0.22), transparent 30%), radial-gradient(circle at 80% 10%, rgba(36,1,1,0.06), transparent 28%)',
           }}
         />
         <div className="gc-container relative">

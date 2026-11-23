@@ -10,6 +10,7 @@ interface CartContextValue {
   isHydrated: boolean;
   isOpen: boolean;
   itemCount: number;
+  totalItems: number;
   subtotal: number;
   addItem: (product: Product, size?: string) => void;
   removeItem: (productId: string, size?: string) => void;
@@ -19,8 +20,8 @@ interface CartContextValue {
   closeCart: () => void;
 }
 
-const CartContext = createContext<CartContextValue | undefined>(undefined);
-const CART_STORAGE_KEY = 'goldencraft-cart';
+export const CartContext = createContext<CartContextValue | undefined>(undefined);
+const CART_STORAGE_KEY = 'caratspun-cart';
 
 function itemKey(productId: string, size?: string): string {
   return `${productId}-${size ?? ''}`;
@@ -107,6 +108,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     isHydrated: hasHydrated,
     isOpen,
     itemCount: items.reduce((count, item) => count + item.quantity, 0),
+    totalItems: items.reduce((count, item) => count + item.quantity, 0),
     subtotal: items.reduce((total, item) => total + item.price * item.quantity, 0),
     addItem,
     removeItem,

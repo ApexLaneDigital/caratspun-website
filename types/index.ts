@@ -1,4 +1,4 @@
-// GoldenCraft - Master Type Re-exports
+// Carat Spun - Master Type Re-exports
 // All platform types are re-exported from this barrel file.
 
 export * from "./product";

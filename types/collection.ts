@@ -1,4 +1,4 @@
-// GoldenCraft - Collection Types
+// Carat Spun - Collection Types
 
 export type CollectionTheme = "light" | "dark" | "editorial";
 

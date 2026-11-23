@@ -1,21 +1,21 @@
-// GoldenCraft — /shop page (Server Component)
+// Caratspun — /shop page (Server Component)
 
 import type { Metadata } from 'next';
 import { ShopClient } from '@/components/shop/ShopClient';
 import { Suspense } from 'react';
 
 export const metadata: Metadata = {
-  title: 'Shop All Jewellery | GoldenCraft',
+  title: 'Shop All Jewellery | Caratspun',
   description:
-    'Browse the complete GoldenCraft collection — rings, earrings, necklaces, bracelets, bangles, chains and pendants in gold, diamond, gemstone and silver. Manufacturer-direct luxury jewellery.',
+    'Browse the complete Caratspun collection — rings, earrings, necklaces, bracelets, bangles, chains and pendants in gold, diamond, gemstone and silver. Manufacturer-direct luxury jewellery.',
   alternates: {
-    canonical: 'https://goldencraft.com/shop',
+    canonical: 'https://caratspun.com/shop',
   },
   openGraph: {
-    title: 'Shop All Jewellery | GoldenCraft',
+    title: 'Shop All Jewellery | Caratspun',
     description:
-      'Explore the full GoldenCraft range. Rings, earrings, necklaces, bracelets and more — crafted in 14K, 18K, 22K and 24K gold.',
-    url: 'https://goldencraft.com/shop',
+      'Explore the full Caratspun range. Rings, earrings, necklaces, bracelets and more — crafted in 14K, 18K, 22K and 24K gold.',
+    url: 'https://caratspun.com/shop',
     images: [{ url: '/og-shop.jpg', width: 1200, height: 630 }],
   },
 };
@@ -29,13 +29,13 @@ const breadcrumbSchema = {
       '@type': 'ListItem',
       position: 1,
       name: 'Home',
-      item: 'https://goldencraft.com',
+      item: 'https://caratspun.com',
     },
     {
       '@type': 'ListItem',
       position: 2,
       name: 'Shop All Jewellery',
-      item: 'https://goldencraft.com/shop',
+      item: 'https://caratspun.com/shop',
     },
   ],
 };
@@ -53,7 +53,7 @@ export default async function ShopPage({
       {/* Editorial page header */}
       <section
         className="relative pt-[120px] pb-16"
-        style={{ backgroundColor: '#F7F6F2' }}
+        style={{ backgroundColor: 'var(--gc-background)' }}
         aria-labelledby="shop-heading"
       >
         <div className="gc-container">

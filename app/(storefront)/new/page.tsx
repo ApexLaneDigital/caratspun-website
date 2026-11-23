@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
-import { EventsPageClient } from '@/components/events/EventsPageClient';
+import { NewArrivalsPageClient } from '@/components/events/NewArrivalsPageClient';
 
 export const metadata: Metadata = {
-  title: 'New & Events | GoldenCraft',
+  title: 'New Arrivals | Caratspun',
   description:
-    'Explore GoldenCraft new arrivals, upcoming events, private previews, and in-store showcases.',
+    'Discover the latest gold, diamond and gemstone jewellery arrivals from Caratspun.',
   alternates: {
-    canonical: 'https://goldencraft.com/new',
+    canonical: 'https://caratspun.com/new',
   },
 };
 
 export default function NewPage() {
-  return <EventsPageClient />;
+  return <NewArrivalsPageClient />;
 }

@@ -1,44 +1,23 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { MapPin, Phone, Clock, ArrowRight } from 'lucide-react';
+import { MapPin, Phone, Clock, ArrowRight, Mail } from 'lucide-react';
+
+import { FALLBACK_STORES } from '@/lib/catalog-fallback';
 
 export const metadata: Metadata = {
-  title: 'Find a Store',
-  description: 'Locate your nearest GoldenCraft showroom. Private appointments available at all locations.',
+  title: 'Our Stores | Caratspun',
+  description:
+    'Find a Caratspun boutique near you. Visit us for a personalised jewellery consultation.',
+  openGraph: {
+    title: 'Our Stores | Caratspun',
+    description:
+      'Find a Caratspun boutique near you. Visit us for a personalised jewellery consultation.',
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630 }],
+  },
 };
 
-const stores = [
-  {
-    id: 'bandra',
-    name: 'GoldenCraft Bandra',
-    city: 'Mumbai',
-    address: '14, Linking Road, Bandra West, Mumbai — 400 050',
-    phone: '+91 22 2600 0001',
-    hours: 'Mon–Sat: 10:30 AM – 8:00 PM\nSun: 11:00 AM – 7:00 PM',
-    services: ['General', 'Bridal', 'Gift Advisory', 'Repair', 'Exchange'],
-    featured: true,
-  },
-  {
-    id: 'khan-market',
-    name: 'GoldenCraft Khan Market',
-    city: 'New Delhi',
-    address: 'Shop 12, Khan Market, New Delhi — 110 003',
-    phone: '+91 11 4100 0002',
-    hours: 'Mon–Sat: 10:30 AM – 8:00 PM\nSun: 11:00 AM – 7:00 PM',
-    services: ['General', 'Bridal', 'Gift Advisory', 'Repair'],
-    featured: true,
-  },
-  {
-    id: 'koramangala',
-    name: 'GoldenCraft Koramangala',
-    city: 'Bengaluru',
-    address: '80 Feet Road, Koramangala 4th Block, Bengaluru — 560 034',
-    phone: '+91 80 4100 0003',
-    hours: 'Mon–Sat: 10:30 AM – 8:30 PM\nSun: 11:00 AM – 7:30 PM',
-    services: ['General', 'Bridal', 'Gift Advisory'],
-    featured: false,
-  },
-];
+const stores = FALLBACK_STORES;
+
 
 export default function StoresPage() {
   return (
@@ -48,11 +27,11 @@ export default function StoresPage() {
         <div className="gc-container">
           <p className="gc-eyebrow mb-4">Our Stores</p>
           <h1 className="gc-section-title mb-4" style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)' }}>
-            Visit a GoldenCraft<br />
+            Visit a Caratspun<br />
             <span style={{ fontStyle: 'italic', color: 'var(--gc-gold)' }}>Showroom</span>
           </h1>
           <p className="text-sm text-[var(--gc-text-muted)] max-w-[440px] mx-auto">
-            Every GoldenCraft showroom is a space designed for unhurried discovery.
+            Every Caratspun showroom is a space designed for unhurried discovery.
             All visits are private. Appointments are complimentary.
           </p>
         </div>
@@ -90,6 +69,14 @@ export default function StoresPage() {
                       {store.phone}
                     </a>
                   </div>
+                  {store.email && (
+                    <div className="flex gap-3">
+                      <Mail size={14} strokeWidth={1.5} style={{ color: 'var(--gc-gold)', flexShrink: 0, marginTop: 2 }} />
+                      <a href={`mailto:${store.email}`} className="text-sm text-[var(--gc-text-muted)] hover:text-[var(--gc-gold)] transition-colors">
+                        {store.email}
+                      </a>
+                    </div>
+                  )}
                   <div className="flex gap-3">
                     <Clock size={14} strokeWidth={1.5} style={{ color: 'var(--gc-gold)', flexShrink: 0, marginTop: 2 }} />
                     <p className="text-sm text-[var(--gc-text-muted)] whitespace-pre-line">{store.hours}</p>
@@ -114,6 +101,32 @@ export default function StoresPage() {
                 </Link>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Map Section for Mumbai Flagship */}
+      <section className="py-16 border-t border-[var(--gc-border)]" style={{ backgroundColor: 'var(--gc-surface-muted)' }}>
+        <div className="gc-container">
+          <div className="max-w-[720px] mx-auto text-center mb-10">
+            <p className="gc-eyebrow mb-2" style={{ color: 'var(--gc-gold)' }}>Flagship Location</p>
+            <h2 className="text-3xl font-light text-[var(--gc-text)] mb-3" style={{ fontFamily: 'var(--font-display)' }}>
+              Visit Caratspun Zaveri Bazaar
+            </h2>
+            <p className="text-sm text-[var(--gc-text-muted)]">
+              Located in the heart of Mumbai's historic jewellery district. 123 Jewellers Quarter, Zaveri Bazaar, Mumbai, Maharashtra 400002.
+            </p>
+          </div>
+
+          <div className="border border-[var(--gc-border)] rounded-sm overflow-hidden shadow-sm bg-[var(--gc-surface)]">
+            <iframe
+              src="https://www.openstreetmap.org/export/embed.html?bbox=72.8380%2C18.9490%2C72.8420%2C18.9520&layer=mapnik"
+              width="100%"
+              height="400"
+              style={{ border: 0 }}
+              loading="lazy"
+              title="Caratspun Store Location"
+            />
           </div>
         </div>
       </section>

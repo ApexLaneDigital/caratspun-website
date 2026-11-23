@@ -1,17 +1,21 @@
 import type { Metadata } from 'next';
 import { AppointmentForm } from '@/components/appointments/AppointmentForm';
+import { FALLBACK_STORES } from '@/lib/catalog-fallback';
 
 export const metadata: Metadata = {
-  title: 'Book an Appointment',
+  title: 'Book an Appointment | Caratspun',
   description:
-    'Book a private jewellery consultation at your nearest GoldenCraft store. Expert guidance for rings, bridal jewellery, gifts, and repairs.',
+    'Schedule a private consultation with our jewellery experts at a Caratspun boutique.',
+  openGraph: {
+    title: 'Book an Appointment | Caratspun',
+    description:
+      'Schedule a private consultation with our jewellery experts at a Caratspun boutique.',
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630 }],
+  },
 };
 
-const stores = [
-  { id: 'bandra', name: 'GoldenCraft Bandra', city: 'Mumbai', address: '14, Linking Road, Bandra West, Mumbai 400050', phone: '+91 22 2600 0001' },
-  { id: 'khan-market', name: 'GoldenCraft Khan Market', city: 'New Delhi', address: 'Shop 12, Khan Market, New Delhi 110003', phone: '+91 11 4100 0002' },
-  { id: 'koramangala', name: 'GoldenCraft Koramangala', city: 'Bengaluru', address: '80 Feet Road, Koramangala 4th Block, Bengaluru 560034', phone: '+91 80 4100 0003' },
-];
+const stores = FALLBACK_STORES;
+
 
 const services = [
   { value: 'general', label: 'General Consultation', description: 'Browse our collection with a personal advisor.' },
@@ -31,13 +35,15 @@ export default function AppointmentsPage() {
         style={{ backgroundColor: 'var(--gc-surface-muted)' }}
       >
         <div className="gc-container max-w-[600px] mx-auto">
-          <p className="gc-eyebrow mb-4">In-Store Experience</p>
+          <span className="gc-badge gc-badge-garnet mb-4 text-[0.6875rem] font-semibold tracking-[0.16em] inline-block shadow-xs">
+            Bespoke Atelier Experience
+          </span>
           <h1
             className="gc-section-title mb-5"
             style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)' }}
           >
             Book a Private<br />
-            <span style={{ fontStyle: 'italic', color: 'var(--gc-gold)' }}>Consultation</span>
+            <span className="gc-ruby-gradient-text italic">Consultation</span>
           </h1>
           <p className="text-sm text-[var(--gc-text-muted)] leading-relaxed max-w-[440px] mx-auto">
             Our jewellery advisors are here to help — whether you are choosing a first piece,
@@ -50,13 +56,12 @@ export default function AppointmentsPage() {
       {/* Services */}
       <section className="gc-section">
         <div className="gc-container">
-          <h2 className="gc-eyebrow text-center mb-12">Our Services</h2>
+          <h2 className="gc-eyebrow text-center mb-12 text-gc-ruby font-semibold">Our Private Services</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-20">
             {services.map((svc) => (
               <div
                 key={svc.value}
-                className="p-6 border border-[var(--gc-border)] rounded-sm"
-                style={{ backgroundColor: 'var(--gc-surface)' }}
+                className="p-6 border border-[var(--gc-border)] rounded-sm transition-all duration-300 hover:border-gc-garnet hover:shadow-garnet gc-callout-ivory"
               >
                 <h3
                   className="text-base font-light text-[var(--gc-text)] mb-2"

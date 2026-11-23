@@ -1,10 +1,13 @@
-// GoldenCraft — /collections/[slug] page (Server Component)
+// Caratspun — /collections/[slug] page (Server Component)
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight, ArrowRight } from 'lucide-react';
 import { ProductCardSkeleton } from '@/components/shop/ProductCardSkeleton';
+import { ProductCard } from '@/components/jewellery/ProductCard';
+import { getProductsByCollection } from '@/lib/products/queries';
+import { FALLBACK_PRODUCTS } from '@/lib/catalog-fallback';
 
 // ─────────────────────────────────────────────
 // Static collection data (no Firebase yet)
@@ -26,7 +29,7 @@ const collections: CollectionDef[] = [
     tagline: 'Modern forms. Timeless gold.',
     description:
       'The Signature collection distils contemporary design to its purest form — clean geometry, precise proportions and confident gold. Each piece is designed to stand alone and wear daily.',
-    bg: '#1B1B1A',
+    bg: '#0D47A1',
     dark: true,
   },
   {
@@ -35,7 +38,7 @@ const collections: CollectionDef[] = [
     tagline: 'Classical Indian craft, reborn.',
     description:
       'Heritage draws from centuries of Indian goldsmithing tradition. Intricate filigree, meenakari enamel and jadau stone-setting techniques are reinterpreted for the modern wardrobe.',
-    bg: '#F0EDE5',
+    bg: '#FAF5EE',
     dark: false,
   },
   {
@@ -44,7 +47,7 @@ const collections: CollectionDef[] = [
     tagline: 'For the most important day.',
     description:
       'The Bridal Edit is crafted for the woman who demands perfection on the most important day of her life. Full bridal sets, individual statement pieces and heirloom-quality finishing.',
-    bg: '#2C1F1F',
+    bg: '#0D47A1',
     dark: true,
   },
   {
@@ -53,7 +56,7 @@ const collections: CollectionDef[] = [
     tagline: 'Gold for daily life.',
     description:
       'Everyday Gold celebrates the idea that the best jewellery is the jewellery you actually wear. Lightweight, skin-safe, comfortable and quietly beautiful.',
-    bg: '#ECEAE4',
+    bg: '#F5ECE0',
     dark: false,
   },
   {
@@ -62,7 +65,7 @@ const collections: CollectionDef[] = [
     tagline: 'Diamonds worth knowing by name.',
     description:
       'Diamond Icons presents a curated set of iconic diamond jewellery forms — solitaire rings, tennis bracelets, stud earrings and pendant drops — executed with exceptional stones and certified grading.',
-    bg: '#111111',
+    bg: '#0D47A1',
     dark: true,
   },
   {
@@ -71,7 +74,7 @@ const collections: CollectionDef[] = [
     tagline: 'Jewellery crafted for men.',
     description:
       "The Men's Atelier challenges the idea that jewellery is not for men. Solid gold chains, cufflinks, bracelets and signet rings in clean, confident designs that express personality without ostentation.",
-    bg: '#1E2028',
+    bg: '#0D47A1',
     dark: true,
   },
   {
@@ -80,7 +83,7 @@ const collections: CollectionDef[] = [
     tagline: 'Less material, more meaning.',
     description:
       'Modern Minimal is for those who believe in restraint. Thin bands, subtle studs and whisper-thin chains — all crafted with the same care and quality as our most elaborate pieces.',
-    bg: '#F5F5F3',
+    bg: '#FDFBF7',
     dark: false,
   },
   {
@@ -89,7 +92,7 @@ const collections: CollectionDef[] = [
     tagline: 'Colour, character, rarity.',
     description:
       "Gemstone Stories showcases the world's most desirable coloured stones — Burmese rubies, Colombian emeralds, Ceylon sapphires and more — each with documented provenance and origin.",
-    bg: '#1A2A1A',
+    bg: '#B8975A',
     dark: true,
   },
   {
@@ -98,7 +101,7 @@ const collections: CollectionDef[] = [
     tagline: 'Rare pieces. Created once.',
     description:
       'Limited Edition pieces are created in runs of fewer than ten. Each is individually numbered, certified and accompanied by a provenance certificate. When they are gone, they are gone.',
-    bg: '#1A1510',
+    bg: '#3B0808',
     dark: true,
   },
 ];
@@ -118,18 +121,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const col = collections.find((c) => c.slug === slug);
-  if (!col) return { title: 'Collection Not Found | GoldenCraft' };
+  if (!col) return { title: 'Collection Not Found | Caratspun' };
 
   return {
-    title: `${col.name} Collection | GoldenCraft`,
+    title: `${col.name} Collection | Caratspun`,
     description: col.description,
     alternates: {
-      canonical: `https://goldencraft.com/collections/${slug}`,
+      canonical: `https://caratspun.com/collections/${slug}`,
     },
     openGraph: {
-      title: `${col.name} Collection | GoldenCraft`,
+      title: `${col.name} Collection | Caratspun`,
       description: col.tagline,
-      url: `https://goldencraft.com/collections/${slug}`,
+      url: `https://caratspun.com/collections/${slug}`,
     },
   };
 }
@@ -150,16 +153,24 @@ export default async function CollectionDetailPage({
     notFound();
   }
 
-  const textColor = col.dark ? '#FFFFFF' : '#161616';
-  const mutedColor = col.dark ? 'rgba(255,255,255,0.6)' : 'rgba(22,22,22,0.6)';
+  let products = await getProductsByCollection(slug);
+  if (!products || products.length === 0) {
+    products = FALLBACK_PRODUCTS.filter((p) => p.collectionIds?.includes(slug));
+  }
+  if (!products || products.length === 0) {
+    products = FALLBACK_PRODUCTS.slice(0, 4);
+  }
+
+  const textColor = col.dark ? '#FFFFFF' : '#0D47A1';
+  const mutedColor = col.dark ? 'rgba(255,255,255,0.7)' : 'rgba(36,1,1,0.65)';
 
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://goldencraft.com' },
-      { '@type': 'ListItem', position: 2, name: 'Collections', item: 'https://goldencraft.com/collections' },
-      { '@type': 'ListItem', position: 3, name: col.name, item: `https://goldencraft.com/collections/${slug}` },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://caratspun.com' },
+      { '@type': 'ListItem', position: 2, name: 'Collections', item: 'https://caratspun.com/collections' },
+      { '@type': 'ListItem', position: 3, name: col.name, item: `https://caratspun.com/collections/${slug}` },
     ],
   };
 
@@ -227,9 +238,9 @@ export default async function CollectionDetailPage({
           </nav>
 
           {/* Eyebrow */}
-          <p className="gc-eyebrow mb-5" style={{ color: 'var(--gc-gold)' }}>
-            Collection
-          </p>
+          <div className="mb-5 inline-flex items-center gap-2 px-3.5 py-1 rounded-full gc-badge-amber text-[0.625rem] tracking-[0.18em] uppercase font-semibold shadow-xs">
+            Curated Atelier Collection
+          </div>
 
           {/* Collection name — massive display type */}
           <h1
@@ -260,7 +271,7 @@ export default async function CollectionDetailPage({
           <div className="mt-10 flex flex-wrap gap-4">
             <Link
               href={`/shop?collection=${col.slug}`}
-              className="btn-gold"
+              className={col.dark ? "btn-ruby shadow-ruby" : "btn-garnet shadow-garnet"}
             >
               Shop the Collection
               <ArrowRight size={14} aria-hidden="true" />
@@ -270,7 +281,7 @@ export default async function CollectionDetailPage({
               className="btn-secondary"
               style={{
                 borderColor: col.dark
-                  ? 'rgba(255,255,255,0.3)'
+                  ? 'rgba(247,197,137,0.4)'
                   : 'var(--gc-border)',
                 color: textColor,
               }}
@@ -291,23 +302,22 @@ export default async function CollectionDetailPage({
           {/* Section header */}
           <div className="flex items-end justify-between mb-10">
             <div>
-              <p className="gc-eyebrow mb-3">Browse</p>
-              <h2 className="gc-section-title">{col.name} Pieces</h2>
+              <p className="gc-eyebrow mb-2 text-gc-ruby font-semibold">Browse Exclusive Edit</p>
+              <h2 className="gc-section-title gc-garnet-gradient-text">{col.name} Pieces</h2>
             </div>
             <Link
               href={`/shop?collection=${col.slug}`}
-              className="hidden sm:flex items-center gap-2 text-[0.75rem] font-[500] tracking-[0.12em] uppercase gc-gold-underline transition-colors hover:text-[var(--gc-gold)]"
-              style={{ color: 'var(--gc-text-muted)' }}
+              className="hidden sm:flex items-center gap-2 text-[0.75rem] font-[500] tracking-[0.12em] uppercase text-gc-garnet hover:text-gc-ruby transition-colors"
             >
               View All
               <ArrowRight size={13} aria-hidden="true" />
             </Link>
           </div>
 
-          {/* 8 skeleton cards — 2x4 desktop, 2x2 mobile */}
+          {/* Product grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-10">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <ProductCardSkeleton key={i} />
+            {products.map((product, idx) => (
+              <ProductCard key={product.id} product={product} priority={idx < 4} />
             ))}
           </div>
         </div>

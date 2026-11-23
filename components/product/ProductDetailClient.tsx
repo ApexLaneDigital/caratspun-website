@@ -112,7 +112,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     }`}
                     aria-label={`View image ${i + 1}`}
                   >
-                    <Image src={img} alt={`${product.name} view ${i + 1}`} fill className="object-cover" sizes="80px" />
+                    <Image src={img} alt={`${product.name} - view ${i + 1}`} fill className="object-cover" sizes="80px" />
                   </button>
                 ))}
               </div>
@@ -132,7 +132,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   >
                     <Image
                       src={productImages[selectedImage] ?? productImages[0]!}
-                      alt={product.name}
+                      alt={`${product.name} - view ${selectedImage + 1}`}
                       fill
                       priority
                       className="object-cover"
@@ -148,9 +148,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
                 {/* Badges */}
                 <div className="absolute top-4 left-4 flex flex-col gap-2">
-                  {product.newArrival && <span className="gc-badge gc-badge-gold text-[0.5rem]">New</span>}
-                  {product.bestseller && <span className="gc-badge text-[0.5rem]">Bestseller</span>}
-                  {hasDiscount && <span className="px-2 py-0.5 text-[0.5rem] font-[500] bg-red-600 text-white uppercase">-{discountPct}%</span>}
+                  {product.newArrival && <span className="gc-badge gc-badge-amber text-[0.5rem] shadow-xs">New</span>}
+                  {product.bestseller && <span className="gc-badge gc-badge-garnet text-[0.5rem] shadow-xs">Bestseller</span>}
+                  {hasDiscount && <span className="gc-badge gc-badge-ruby text-[0.5rem] shadow-xs">-{discountPct}%</span>}
                 </div>
 
                 {/* Nav arrows for mobile */}
@@ -179,7 +179,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     <button
                       key={i}
                       onClick={() => setSelectedImage(i)}
-                      className={`w-1.5 h-1.5 rounded-full transition-all ${selectedImage === i ? 'bg-[var(--gc-gold)] w-4' : 'bg-[var(--gc-border)]'}`}
+                      className={`w-1.5 h-1.5 rounded-full transition-all ${selectedImage === i ? 'bg-gc-garnet w-4' : 'bg-[var(--gc-border)]'}`}
                     />
                   ))}
                 </div>
@@ -190,9 +190,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           {/* ── Product Info ── */}
           <div className="flex flex-col">
             {/* Category & collection */}
-            <p className="gc-eyebrow mb-3" style={{ color: 'var(--gc-gold)' }}>
+            <p className="gc-eyebrow mb-3 text-gc-ruby font-semibold tracking-[0.14em]">
               {product.categoryName}
-              {product.collectionIds[0] && ` · ${product.collectionIds[0].replace(/-/g, ' ')} Collection`}
+              {product.collectionIds?.[0] && ` · ${product.collectionIds[0].replace(/-/g, ' ')} Collection`}
             </p>
 
             {/* Name */}
@@ -211,7 +211,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     <Star
                       key={i}
                       size={13}
-                      className={i < Math.round(product.rating!) ? 'fill-[var(--gc-gold)] text-[var(--gc-gold)]' : 'text-[var(--gc-border)]'}
+                      className={i < Math.round(product.rating!) ? 'fill-gc-amber text-gc-amber' : 'text-[var(--gc-border)]'}
                     />
                   ))}
                 </div>
@@ -239,7 +239,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 </span>
               )}
               {hasDiscount && (
-                <span className="text-sm text-red-600 font-[500]">{discountPct}% off</span>
+                <span className="text-sm text-gc-ruby font-[600] gc-badge-ruby px-2 py-0.5 rounded-sm">{discountPct}% off</span>
               )}
             </div>
 
@@ -248,9 +248,9 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <div className="mb-7">
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-xs font-[500] tracking-[0.1em] uppercase text-[var(--gc-text)]">
-                    Ring Size {selectedSize && <span className="text-[var(--gc-gold)]">— {selectedSize}</span>}
+                    Ring Size {selectedSize && <span className="text-gc-garnet font-semibold">— {selectedSize}</span>}
                   </p>
-                  <Link href="/guides#sizing" className="text-xs text-[var(--gc-gold)] hover:underline">
+                  <Link href="/guides#sizing" className="text-xs text-gc-garnet hover:text-gc-ruby hover:underline font-medium">
                     Size Guide
                   </Link>
                 </div>
@@ -259,10 +259,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     <button
                       key={size}
                       onClick={() => setSelectedSize(size)}
-                      className={`w-12 h-10 text-sm border rounded-sm transition-all ${
+                      className={`w-12 h-10 text-sm border rounded-sm font-medium transition-all ${
                         selectedSize === size
-                          ? 'border-[var(--gc-gold)] bg-[var(--gc-gold)] text-white'
-                          : 'border-[var(--gc-border)] text-[var(--gc-text)] hover:border-[var(--gc-gold)]'
+                          ? 'border-gc-garnet bg-gc-garnet text-white shadow-garnet'
+                          : 'border-[var(--gc-border)] text-[var(--gc-text)] hover:border-gc-garnet hover:text-gc-garnet'
                       }`}
                       aria-pressed={selectedSize === size}
                     >
@@ -283,10 +283,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 disabled={!!(product.sizes && product.sizes.length > 0 && !selectedSize)}
                 className={`flex-1 flex items-center justify-center gap-2 py-4 text-xs font-[500] tracking-[0.14em] uppercase transition-all duration-400 ${
                   addedToBag
-                    ? 'bg-green-700 text-white border-green-700'
+                    ? 'bg-emerald-700 text-white border-emerald-700'
                     : product.sizes && product.sizes.length > 0 && !selectedSize
                     ? 'bg-[var(--gc-border)] text-[var(--gc-text-muted)] border-[var(--gc-border)] cursor-not-allowed'
-                    : 'btn-primary'
+                    : 'btn-garnet shadow-garnet'
                 }`}
                 whileTap={{ scale: 0.98 }}
                 aria-label="Add to shopping bag"
@@ -299,8 +299,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 onClick={() => setWishlisted(!wishlisted)}
                 className={`w-14 h-14 border rounded-sm flex items-center justify-center transition-all ${
                   wishlisted
-                    ? 'border-[var(--gc-gold)] bg-[var(--gc-gold)] text-white'
-                    : 'border-[var(--gc-border)] hover:border-[var(--gc-gold)] text-[var(--gc-text)]'
+                    ? 'border-gc-ruby bg-gc-ruby text-white shadow-ruby'
+                    : 'border-[var(--gc-border)] hover:border-gc-ruby hover:text-gc-ruby text-[var(--gc-text)]'
                 }`}
                 aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                 aria-pressed={wishlisted}
@@ -310,7 +310,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </div>
 
             {/* Trust badges */}
-            <div className="grid grid-cols-2 gap-3 mb-8 p-4 bg-[var(--gc-surface-muted)] rounded-sm">
+            <div className="grid grid-cols-2 gap-3 mb-8 p-4 gc-callout-ivory border rounded-sm">
               {[
                 { icon: Shield, label: 'Certified Authenticity' },
                 { icon: Award, label: 'Hallmarked Jewellery' },
@@ -318,7 +318,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 { icon: Truck, label: 'Free Shipping ₹50K+' },
               ].map(({ icon: Icon, label }) => (
                 <div key={label} className="flex items-center gap-2">
-                  <Icon size={14} strokeWidth={1.5} style={{ color: 'var(--gc-gold)' }} />
+                  <Icon size={14} strokeWidth={1.5} className="text-gc-garnet" />
                   <span className="text-[0.625rem] tracking-[0.08em] text-[var(--gc-text-muted)] uppercase">{label}</span>
                 </div>
               ))}
@@ -327,7 +327,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             {/* Book consultation */}
             <Link
               href="/appointments"
-              className="flex items-center gap-2 text-xs tracking-[0.1em] uppercase text-[var(--gc-text-muted)] hover:text-[var(--gc-gold)] transition-colors mb-8"
+              className="flex items-center gap-2 text-xs tracking-[0.1em] uppercase text-[var(--gc-text-muted)] hover:text-gc-garnet font-medium transition-colors mb-8"
             >
               <MessageCircle size={14} strokeWidth={1.5} />
               Book a Private Consultation
@@ -380,10 +380,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   label: 'Care Guide',
                   content: (
                     <div className="space-y-3 text-sm text-[var(--gc-text-muted)] leading-relaxed">
-                      <p>Store your jewellery in the provided GoldenCraft box or pouch to prevent scratching.</p>
+                      <p>Store your jewellery in the provided Caratspun box or pouch to prevent scratching.</p>
                       <p>Remove before swimming, bathing, or exercise. Chlorine and salt water can damage precious metals and stones.</p>
                       <p>Clean gently with a soft, lint-free cloth. For diamonds, a mild soap solution and soft brush may be used.</p>
-                      <p>Visit any GoldenCraft store for professional cleaning and inspection — we recommend this annually.</p>
+                      <p>Visit any Caratspun store for professional cleaning and inspection — we recommend this annually.</p>
                     </div>
                   ),
                 },
@@ -393,7 +393,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   content: (
                     <div className="space-y-3 text-sm text-[var(--gc-text-muted)] leading-relaxed">
                       <p><span className="font-[500] text-[var(--gc-text)]">Free shipping</span> on orders above ₹50,000. Standard orders: 3–5 business days.</p>
-                      <p>All jewellery is insured during transit and delivered in GoldenCraft signature packaging.</p>
+                      <p>All jewellery is insured during transit and delivered in Caratspun signature packaging.</p>
                       <p><span className="font-[500] text-[var(--gc-text)]">Easy Exchange</span> — bring your piece to any store within 30 days for exchange or store credit.</p>
                       <p>Custom and personalised pieces cannot be returned but may be exchanged under our standard policy.</p>
                     </div>

@@ -1,4 +1,4 @@
-// GoldenCraft - Appointment Types
+// Carat Spun - Appointment Types
 
 import { z } from "zod";
 

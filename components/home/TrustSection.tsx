@@ -32,7 +32,7 @@ const trustItems = [
   {
     icon: RefreshCw,
     title: 'Easy Exchange',
-    body: 'Bring your existing gold. Upgrade your collection. GoldenCraft makes jewellery exchange transparent and fair.',
+    body: 'Bring your existing gold. Upgrade your collection. Caratspun makes jewellery exchange transparent and fair.',
   },
 ];
 
@@ -46,14 +46,14 @@ export function TrustSection() {
       <div className="gc-container">
         {/* Header */}
         <div className="text-center mb-16">
-          <motion.p
-            className="gc-eyebrow mb-4"
+          <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
+            className="mb-4"
           >
-            Why GoldenCraft
-          </motion.p>
+            <span className="gc-badge gc-badge-copper">Manufacturer Legacy</span>
+          </motion.div>
           <motion.h2
             id="trust-heading"
             className="gc-section-title"
@@ -62,7 +62,7 @@ export function TrustSection() {
             viewport={{ once: true }}
             transition={{ delay: 0.1, duration: 0.8 }}
           >
-            What Makes Us Different
+            What Makes Us <span className="gc-garnet-gradient-text">Different</span>
           </motion.h2>
           <motion.p
             className="text-[var(--gc-text-muted)] mt-4 max-w-[500px] mx-auto text-sm leading-relaxed"
@@ -71,7 +71,7 @@ export function TrustSection() {
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
           >
-            GoldenCraft combines the trust of a manufacturer with the service of a premium jewellery house. This combination is rare. We intend to keep it that way.
+            Caratspun combines the trust of a manufacturer with the service of a premium jewellery house. This combination is rare. We intend to keep it that way.
           </motion.p>
         </div>
 
@@ -79,10 +79,19 @@ export function TrustSection() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {trustItems.map((item, i) => {
             const Icon = item.icon;
+            const themeColors = [
+              { bg: 'rgba(92, 11, 12, 0.1)', border: 'rgba(92, 11, 12, 0.3)', text: '#0D47A1', line: '#0D47A1' },
+              { bg: 'rgba(127, 26, 25, 0.1)', border: 'rgba(127, 26, 25, 0.3)', text: '#0D47A1', line: '#0D47A1' },
+              { bg: 'rgba(113, 61, 25, 0.1)', border: 'rgba(113, 61, 25, 0.3)', text: '#B8975A', line: '#B8975A' },
+              { bg: 'rgba(184, 151, 90, 0.12)', border: 'rgba(184, 151, 90, 0.35)', text: '#B8975A', line: '#B8975A' },
+              { bg: 'rgba(92, 11, 12, 0.1)', border: 'rgba(92, 11, 12, 0.3)', text: '#0D47A1', line: '#0D47A1' },
+              { bg: 'rgba(127, 26, 25, 0.1)', border: 'rgba(127, 26, 25, 0.3)', text: '#0D47A1', line: '#0D47A1' },
+            ][i % 4]!;
+
             return (
               <motion.div
                 key={item.title}
-                className="flex flex-col"
+                className="flex flex-col p-6 rounded-sm bg-[var(--gc-surface)] border border-[var(--gc-border)] hover:border-[#0D47A1]/40 hover:shadow-card-hover transition-all duration-300"
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-30px' }}
@@ -92,13 +101,13 @@ export function TrustSection() {
                 <div className="flex items-center gap-4 mb-4">
                   <div
                     className="w-10 h-10 rounded-sm flex items-center justify-center flex-shrink-0"
-                    style={{ background: 'rgba(200, 162, 74, 0.1)', border: '1px solid rgba(200, 162, 74, 0.2)' }}
+                    style={{ background: themeColors.bg, border: `1px solid ${themeColors.border}` }}
                   >
-                    <Icon size={18} strokeWidth={1.5} style={{ color: 'var(--gc-gold)' }} />
+                    <Icon size={18} strokeWidth={1.5} style={{ color: themeColors.text }} />
                   </div>
                   <div
-                    className="h-[1px] flex-1 opacity-20"
-                    style={{ backgroundColor: 'var(--gc-gold)' }}
+                    className="h-[1px] flex-1 opacity-25"
+                    style={{ backgroundColor: themeColors.line }}
                     aria-hidden="true"
                   />
                 </div>

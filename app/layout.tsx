@@ -1,24 +1,27 @@
 import type { Metadata } from 'next';
+// @ts-expect-error Next.js processes global CSS imports at build time.
 import './globals.css';
-import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
 import { CartProvider } from '@/components/providers/CartProvider';
 import { AuthProvider } from '@/components/providers/AuthProvider';
 import { WishlistProvider } from '@/components/providers/WishlistProvider';
 import { ToastProvider } from '@/components/providers/ToastProvider';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
-import { CartDrawer } from '@/components/layout/CartDrawer';
-import { ConciergePanel } from '@/components/ai/ConciergePanel';
+import { AnalyticsProvider } from '@/components/providers/AnalyticsProvider';
+import { LaunchingSoonRedirect } from '@/components/LaunchingSoonRedirect';
+import { LaunchingSoonConnect } from '@/components/LaunchingSoonConnect';
+import { Geist } from "next/font/google";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://goldencraft.com'),
+  metadataBase: new URL('https://caratspun-web.web.app'),
   title: {
-    default: 'GoldenCraft — Crafted in Gold. Designed to Last.',
-    template: '%s | GoldenCraft',
+    default: 'Caratspun — Crafted in Gold. Designed to Last.',
+    template: '%s | Caratspun',
   },
   description:
-    'Discover GoldenCraft — a luxury jewellery brand combining manufacturing expertise with transparent craftsmanship. Gold, diamond, and gemstone jewellery crafted for those who understand the difference.',
+    'Discover Caratspun — a luxury jewellery brand combining manufacturing expertise with transparent craftsmanship. Gold, diamond, and gemstone jewellery crafted for those who understand the difference.',
   keywords: [
     'luxury jewellery India',
     'gold jewellery',
@@ -29,15 +32,15 @@ export const metadata: Metadata = {
     'bridal jewellery',
     'jewellery manufacturer India',
   ],
-  authors: [{ name: 'GoldenCraft' }],
-  creator: 'GoldenCraft',
-  publisher: 'GoldenCraft',
+  authors: [{ name: 'Caratspun' }],
+  creator: 'Caratspun',
+  publisher: 'Caratspun',
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://goldencraft.com',
-    siteName: 'GoldenCraft',
-    title: 'GoldenCraft — Crafted in Gold. Designed to Last.',
+    url: 'https://caratspun.com',
+    siteName: 'Caratspun',
+    title: 'Caratspun — Crafted in Gold. Designed to Last.',
     description:
       'Luxury gold, diamond, and gemstone jewellery. Manufacturer-direct. Transparent specifications. Expert guidance.',
     images: [
@@ -45,13 +48,13 @@ export const metadata: Metadata = {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'GoldenCraft — Luxury Jewellery',
+        alt: 'Caratspun — Luxury Jewellery',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'GoldenCraft — Crafted in Gold. Designed to Last.',
+    title: 'Caratspun — Crafted in Gold. Designed to Last.',
     description: 'Luxury gold, diamond, and gemstone jewellery. Manufacturer-direct.',
     images: ['/og-image.jpg'],
   },
@@ -80,7 +83,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable)}>
       <head>
         {/* Google Fonts — preconnect for performance */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -96,12 +99,11 @@ export default function RootLayout({
             <AuthProvider>
               <WishlistProvider>
                 <CartProvider>
-                  <AnnouncementBar />
-                  <Header />
-                  <CartDrawer />
-                  <main>{children}</main>
-                  <Footer />
-                  <ConciergePanel />
+                  <AnalyticsProvider>
+                    <LaunchingSoonRedirect />
+                    <LaunchingSoonConnect />
+                    {children}
+                  </AnalyticsProvider>
                 </CartProvider>
               </WishlistProvider>
             </AuthProvider>

@@ -1,4 +1,4 @@
-// GoldenCraft - Rules-Based Product Recommendation Engine
+// Carat Spun - Rules-Based Product Recommendation Engine
 // Scores products against a context object using weighted criteria.
 // This is a pure client-side function; no network calls are made.
 

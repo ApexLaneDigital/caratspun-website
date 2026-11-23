@@ -5,87 +5,94 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
-// Sample featured products for the editorial grid
 const featuredProducts = [
   {
     id: 'aurelia-ring',
     name: 'Aurelia Solitaire Ring',
-    slug: 'aurelia-solitaire-ring',
     material: '18K Yellow Gold',
     stone: 'Natural Diamond · 0.32 ct',
     price: '₹68,500',
-    image: '/images/hero-ring.jpg',
-    large: true,
+    image: 'https://res.cloudinary.com/hvgjqgpj/image/upload/v1791953059/Pear-Shaped_Diamond_Ring_on_Satin.jpg.jpg',
+    href: '/product/aurelia-solitaire-ring',
   },
   {
     id: 'celeste-pendant',
     name: 'Celeste Diamond Pendant',
-    slug: 'celeste-diamond-pendant',
     material: '18K White Gold',
     stone: 'Natural Diamond',
     price: '₹42,000',
-    image: '/images/collection-necklace.jpg',
-    large: false,
+    image: 'https://res.cloudinary.com/hvgjqgpj/image/upload/v1791953031/Champagne_Velvet_Diamond_Ring_Display.png',
+    href: '/product/celeste-diamond-pendant',
   },
   {
     id: 'solenne-bracelet',
     name: 'Solenne Diamond Bracelet',
-    slug: 'solenne-diamond-bracelet',
     material: '18K Yellow Gold',
     stone: 'Diamonds · 1.2 ct',
     price: '₹1,24,000',
-    image: '/images/bracelet-gold.jpg',
-    large: false,
+    image: 'https://res.cloudinary.com/hvgjqgpj/image/upload/v1791955941/Jeweled_Formula_Car_on_Golden_Satin.jpg.jpg',
+    href: '/product/solenne-diamond-bracelet',
+  },
+  {
+    id: 'sapphire-earrings',
+    name: 'Sapphire Drop Earrings',
+    material: '18K Yellow Gold',
+    stone: 'Blue Sapphire',
+    price: 'Explore',
+    image: 'https://res.cloudinary.com/hvgjqgpj/image/upload/v1791955945/Amethyst_and_Moonstone_Gold_Rings.jpg.jpg',
+    href: '/shop?type=earrings',
   },
 ];
 
 export function FeaturedCollection() {
   return (
     <section
-      className="gc-section"
-      style={{ backgroundColor: 'var(--gc-black)', color: 'white' }}
+      className="gc-section home-tone-light relative overflow-hidden border-y border-[#B8975A]/40 bg-white text-[#222222]"
       aria-labelledby="featured-collection-heading"
     >
-      <div className="gc-container">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-14 gap-6">
-          <div>
-            <motion.p
-              className="gc-eyebrow mb-4"
-              style={{ color: 'var(--gc-gold)' }}
+      <div
+        className="pointer-events-none absolute right-0 top-1/4 h-[500px] w-[500px] rounded-full opacity-20 blur-[120px]"
+        style={{ background: 'radial-gradient(circle, rgba(184, 151, 90, 0.15) 0%, transparent 70%)' }}
+        aria-hidden="true"
+      />
+
+      <div className="gc-container relative z-10">
+        <div className="mb-10 flex flex-col gap-5 lg:mb-14 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+          <div className="min-w-0">
+            <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
+              className="mb-4"
             >
-              New Season
-            </motion.p>
+              <span className="gc-badge gc-badge-ruby text-[0.625rem]">New Season</span>
+            </motion.div>
             <motion.h2
               id="featured-collection-heading"
-              className="gc-section-title text-white text-balance"
+              className="whitespace-nowrap text-[clamp(1.15rem,5vw,4rem)] leading-tight tracking-[-0.035em] text-[#222222]"
+              style={{ fontFamily: 'var(--font-display)' }}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
             >
-              The Signature
-              <br />
-              Collection
+              The Signature <span className="gc-gold-gradient-text">Collection</span>
             </motion.h2>
           </div>
           <motion.div
-            className="max-w-[320px]"
+            className="max-w-[320px] shrink-0"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.7 }}
           >
-            <p className="text-sm text-white/60 leading-relaxed mb-6">
+            <p className="mb-4 text-sm leading-relaxed text-[#5D5550]">
               Modern forms sculpted from 18K gold. Each piece balanced between sculptural proportion and everyday elegance.
             </p>
             <Link
               href="/collections/signature"
-              className="flex items-center gap-2 text-xs font-[500] tracking-[0.14em] uppercase text-white hover:text-[var(--gc-gold)] transition-colors group"
+              className="group flex items-center gap-2 text-xs font-[500] uppercase tracking-[0.14em] text-[#0D47A1] transition-colors hover:text-[#B8975A]"
             >
               Explore Collection
               <ArrowRight size={12} className="transition-transform group-hover:translate-x-1" />
@@ -93,125 +100,46 @@ export function FeaturedCollection() {
           </motion.div>
         </div>
 
-        {/* Asymmetric editorial grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
-          {/* Large hero product */}
-          <motion.div
-            className="lg:col-span-2 lg:row-span-2"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
-          >
-            <Link href={`/product/${featuredProducts[0]!.slug}`} className="group block relative">
-              <div
-                className="relative overflow-hidden"
-                style={{ aspectRatio: '4/5' }}
-              >
-                <Image
-                  src={featuredProducts[0]!.image}
-                  alt={featuredProducts[0]!.name}
-                  fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 66vw"
-                />
-                {/* Overlay on hover */}
-                <div
-                  className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-500"
-                  aria-hidden="true"
-                />
-                {/* New label */}
-                <div className="absolute top-5 left-5">
-                  <span className="gc-badge gc-badge-gold text-[0.5625rem]">New</span>
-                </div>
-              </div>
-              {/* Product info */}
-              <div className="pt-5 pb-2 flex items-start justify-between">
-                <div>
-                  <p className="text-xs text-white/45 tracking-[0.1em] uppercase mb-1">
-                    {featuredProducts[0]!.material} · {featuredProducts[0]!.stone}
-                  </p>
-                  <h3 className="gc-product-title text-white group-hover:text-[var(--gc-gold)] transition-colors">
-                    {featuredProducts[0]!.name}
-                  </h3>
-                </div>
-                <p className="gc-price text-white ml-4 whitespace-nowrap">
-                  {featuredProducts[0]!.price}
-                </p>
-              </div>
-            </Link>
-          </motion.div>
-
-          {/* Smaller products */}
-          {featuredProducts.slice(1).map((product, i) => (
+        <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+          {featuredProducts.map((product, index) => (
             <motion.div
               key={product.id}
+              className="min-w-0"
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.15 * (i + 1), duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
+              transition={{ delay: index * 0.1, duration: 0.7, ease: [0.25, 0.46, 0.45, 0.94] }}
             >
-              <Link href={`/product/${product.slug}`} className="group block">
-                <div
-                  className="relative overflow-hidden"
-                  style={{ aspectRatio: '1/1' }}
-                >
+              <Link href={product.href} className="group block">
+                <div className="simple-product-image">
                   <Image
                     src={product.image}
                     alt={product.name}
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.05]"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
                   />
-                  <div
-                    className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-500"
+                  <span
+                    className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-[#B8975A]/20"
                     aria-hidden="true"
                   />
                 </div>
-                <div className="pt-4 pb-2 flex items-start justify-between">
-                  <div>
-                    <p className="text-xs text-white/45 tracking-[0.1em] uppercase mb-1">
-                      {product.material}
+                <div className="flex min-h-[82px] items-start justify-between gap-2 pt-4 pb-2">
+                  <div className="min-w-0">
+                    <p className="mb-1 line-clamp-1 text-[0.6rem] uppercase tracking-[0.08em] text-[#827970] sm:text-xs">
+                      {product.material} · {product.stone}
                     </p>
-                    <h3
-                      className="text-base font-light text-white group-hover:text-[var(--gc-gold)] transition-colors"
-                      style={{ fontFamily: 'var(--font-display)' }}
-                    >
+                    <h3 className="line-clamp-2 text-sm text-[#222222] transition-colors group-hover:text-[#0D47A1] sm:text-base" style={{ fontFamily: 'var(--font-display)' }}>
                       {product.name}
                     </h3>
                   </div>
-                  <p className="gc-price text-white ml-4 whitespace-nowrap text-sm">
+                  <p className="shrink-0 whitespace-nowrap pt-0.5 text-xs font-medium text-[#0D47A1] sm:text-sm">
                     {product.price}
                   </p>
                 </div>
               </Link>
             </motion.div>
           ))}
-
-          {/* Text CTA block */}
-          <motion.div
-            className="lg:row-span-1 flex flex-col justify-center p-8 border border-white/10"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4, duration: 0.7 }}
-          >
-            <p
-              className="text-3xl font-light text-white leading-tight mb-6"
-              style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}
-            >
-              "Modern forms.<br />Timeless materials."
-            </p>
-            <p className="text-sm text-white/50 mb-8 leading-relaxed">
-              Every piece in the Signature collection is designed to become part of your daily life — not only your most important occasions.
-            </p>
-            <Link
-              href="/collections/signature"
-              className="btn-gold self-start text-xs"
-            >
-              Explore Signature
-            </Link>
-          </motion.div>
         </div>
       </div>
     </section>

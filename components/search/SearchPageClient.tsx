@@ -117,7 +117,7 @@ export function SearchPageClient() {
         aria-hidden="true"
         style={{
           background:
-            'radial-gradient(circle at top, rgba(214, 180, 87, 0.14), transparent 45%), linear-gradient(180deg, rgba(247, 246, 242, 0.7), transparent)',
+            'radial-gradient(circle at top, rgba(184, 151, 90, 0.16), transparent 45%), linear-gradient(180deg, var(--gc-background), transparent)',
         }}
       />
 

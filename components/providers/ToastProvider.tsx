@@ -18,8 +18,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             borderRadius: '2px',
           },
           classNames: {
-            success: 'border-l-2 border-l-[#C8A24A]',
-            error: 'border-l-2 border-l-red-500',
+            success: 'border-l-2 border-l-[#B8975A]',
+            error: 'border-l-2 border-l-[#0D47A1]',
           },
         }}
         richColors={false}

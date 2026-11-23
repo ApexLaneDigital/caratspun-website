@@ -51,9 +51,9 @@ export function MobileNavigation({ onClose, navItems }: MobileNavigationProps) {
         aria-hidden="true"
       />
 
-      {/* Drawer */}
+      {/* Drawer with Frosted Glassmorphism */}
       <motion.div
-        className="fixed top-0 right-0 bottom-0 z-[400] w-full max-w-[340px] bg-[var(--gc-surface)] flex flex-col overflow-y-auto"
+        className="fixed top-0 right-0 bottom-0 z-[400] w-full max-w-[340px] bg-white/92 backdrop-blur-xl border-l border-t-2 border-t-[#0D47A1] border-l-[#90CAF9]/40 flex flex-col overflow-y-auto shadow-2xl"
         initial={{ x: '100%' }}
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
@@ -63,18 +63,18 @@ export function MobileNavigation({ onClose, navItems }: MobileNavigationProps) {
         aria-label="Navigation menu"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--gc-border)]">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-[var(--gc-border)] bg-white/50 backdrop-blur-md">
           <Link href="/" onClick={onClose}>
             <span
-              className="text-lg font-light tracking-[0.22em] uppercase"
+              className="text-lg font-light tracking-[0.22em] uppercase text-[#0D47A1]"
               style={{ fontFamily: 'var(--font-display)' }}
             >
-              GoldenCraft
+              Caratspun
             </span>
           </Link>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-[var(--gc-surface-muted)] rounded-sm transition-colors"
+            className="p-2 hover:bg-[#E3F2FD] text-[#0D47A1] rounded-sm transition-colors"
             aria-label="Close menu"
           >
             <X size={20} strokeWidth={1.5} />
@@ -82,73 +82,82 @@ export function MobileNavigation({ onClose, navItems }: MobileNavigationProps) {
         </div>
 
         {/* Quick links */}
-        <div className="flex items-center gap-4 px-6 py-4 border-b border-[var(--gc-border)]">
-          <Link href="/search" onClick={onClose} className="flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--gc-text-muted)]">
+        <div className="flex items-center gap-4 px-6 py-4 border-b border-[var(--gc-border)] bg-[#E3F2FD]/40">
+          <Link href="/search" onClick={onClose} className="flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--gc-text-muted)] hover:text-[#2196F3] transition-colors">
             <Search size={16} strokeWidth={1.5} /> Search
           </Link>
-          <Link href="/account/wishlist" onClick={onClose} className="flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--gc-text-muted)]">
+          <Link href="/account/wishlist" onClick={onClose} className="flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--gc-text-muted)] hover:text-[#2196F3] transition-colors">
             <Heart size={16} strokeWidth={1.5} /> Wishlist
           </Link>
-          <Link href="/account" onClick={onClose} className="flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--gc-text-muted)]">
+          <Link href="/account" onClick={onClose} className="flex items-center gap-2 text-xs tracking-widest uppercase text-[var(--gc-text-muted)] hover:text-[#2196F3] transition-colors">
             <User size={16} strokeWidth={1.5} /> Account
           </Link>
         </div>
 
         {/* Main nav categories */}
         <nav className="flex-1 px-6 py-6" aria-label="Mobile navigation">
-          <p className="gc-eyebrow mb-5">Shop</p>
+          <div className="mb-5">
+            <span className="gc-badge gc-badge-garnet text-[0.5625rem]">Categories</span>
+          </div>
           <ul className="space-y-1">
             {mobileCategories.map((cat) => (
               <li key={cat.label}>
                 <Link
                   href={cat.href}
                   onClick={onClose}
-                  className="flex items-center justify-between py-3 text-sm text-[var(--gc-text)] border-b border-[var(--gc-border)] hover:text-[var(--gc-gold)] transition-colors"
+                  className="flex items-center justify-between py-3 text-sm text-[var(--gc-text)] border-b border-[var(--gc-border)] hover:text-[#2196F3] hover:pl-1 transition-all"
                 >
                   {cat.label}
-                  <ChevronRight size={14} className="text-[var(--gc-text-muted)]" />
+                  <ChevronRight size={14} className="text-[#2196F3]" />
                 </Link>
               </li>
             ))}
           </ul>
 
           <div className="mt-8 space-y-3">
-            <p className="gc-eyebrow mb-5">More</p>
+            <p className="gc-eyebrow mb-5 text-[#2196F3]">More</p>
             {navItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
                 onClick={onClose}
-                className="block text-sm text-[var(--gc-text-muted)] hover:text-[var(--gc-gold)] transition-colors py-2"
+                className="block text-sm text-[var(--gc-text-muted)] hover:text-[#2196F3] transition-colors py-2"
               >
                 {item.label}
               </Link>
             ))}
+            <Link
+              href="/guides/craftsmanship"
+              onClick={onClose}
+              className="block py-2 text-sm text-[var(--gc-text-muted)] transition-colors hover:text-[#2196F3]"
+            >
+              From Rough to Radiance
+            </Link>
           </div>
         </nav>
 
         {/* Footer actions */}
-        <div className="px-6 py-6 border-t border-[var(--gc-border)] space-y-3">
+        <div className="px-6 py-6 border-t border-[var(--gc-border)] space-y-3 bg-[#E3F2FD]/30">
           <Link
             href="/stores"
             onClick={onClose}
-            className="flex items-center gap-3 text-sm text-[var(--gc-text-muted)] hover:text-[var(--gc-gold)] transition-colors"
+            className="flex items-center gap-3 text-sm text-[var(--gc-text-muted)] hover:text-[#2196F3] transition-colors"
           >
-            <MapPin size={16} strokeWidth={1.5} />
+            <MapPin size={16} strokeWidth={1.5} className="text-[#2196F3]" />
             Find a Store
           </Link>
           <Link
             href="/appointments"
             onClick={onClose}
-            className="flex items-center gap-3 text-sm text-[var(--gc-text-muted)] hover:text-[var(--gc-gold)] transition-colors"
+            className="flex items-center gap-3 text-sm text-[var(--gc-text-muted)] hover:text-[#2196F3] transition-colors"
           >
-            <MessageCircle size={16} strokeWidth={1.5} />
+            <MessageCircle size={16} strokeWidth={1.5} className="text-[#2196F3]" />
             Book Appointment
           </Link>
           <Link
             href="/cart"
             onClick={onClose}
-            className="btn-primary w-full text-center mt-4"
+            className="btn-primary w-full text-center mt-4 flex items-center justify-center gap-2"
           >
             <ShoppingBag size={16} strokeWidth={1.5} />
             View Bag

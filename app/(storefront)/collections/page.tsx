@@ -1,21 +1,21 @@
-// GoldenCraft — /collections page (Server Component)
+// Caratspun — /collections page (Server Component)
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Our Collections | GoldenCraft',
+  title: 'Our Collections | Caratspun',
   description:
-    'Explore the nine GoldenCraft collections — from the Signature Modern edit to the Heritage bridal range. Each collection tells a different story in gold, diamond and gemstone.',
+    'Explore the nine Caratspun collections — from the Signature Modern edit to the Heritage bridal range. Each collection tells a different story in gold, diamond and gemstone.',
   alternates: {
-    canonical: 'https://goldencraft.com/collections',
+    canonical: 'https://caratspun.com/collections',
   },
   openGraph: {
-    title: 'Our Collections | GoldenCraft',
+    title: 'Our Collections | Caratspun',
     description:
       "Nine curated jewellery collections. Find your story in Signature, Heritage, Bridal, Everyday, Diamond Icons, Men's Atelier, Modern Minimal, Gemstone Stories and Limited Edition.",
-    url: 'https://goldencraft.com/collections',
+    url: 'https://caratspun.com/collections',
   },
 };
 
@@ -37,63 +37,63 @@ const collections: CollectionDef[] = [
     slug: 'signature',
     name: 'Signature',
     tagline: 'Modern forms. Timeless gold.',
-    bg: '#1B1B1A',
+    bg: '#0D47A1',
     dark: true,
   },
   {
     slug: 'heritage',
     name: 'Heritage',
     tagline: 'Classical Indian craft, reborn.',
-    bg: '#F0EDE5',
+    bg: '#FAF5EE',
     dark: false,
   },
   {
     slug: 'bridal',
     name: 'The Bridal Edit',
     tagline: 'For the most important day.',
-    bg: '#2C1F1F',
+    bg: '#0D47A1',
     dark: true,
   },
   {
     slug: 'everyday',
     name: 'Everyday Gold',
     tagline: 'Gold for daily life.',
-    bg: '#ECEAE4',
+    bg: '#F5ECE0',
     dark: false,
   },
   {
     slug: 'diamond-icons',
     name: 'Diamond Icons',
     tagline: 'Diamonds worth knowing by name.',
-    bg: '#111111',
+    bg: '#0D47A1',
     dark: true,
   },
   {
     slug: 'mens',
     name: "Men's Atelier",
     tagline: 'Jewellery crafted for men.',
-    bg: '#1E2028',
+    bg: '#0D47A1',
     dark: true,
   },
   {
     slug: 'modern-minimal',
     name: 'Modern Minimal',
     tagline: 'Less material, more meaning.',
-    bg: '#F5F5F3',
+    bg: '#FDFBF7',
     dark: false,
   },
   {
     slug: 'gemstone-stories',
     name: 'Gemstone Stories',
     tagline: 'Colour, character, rarity.',
-    bg: '#1A2A1A',
+    bg: '#B8975A',
     dark: true,
   },
   {
     slug: 'limited',
     name: 'Limited Edition',
     tagline: 'Rare pieces. Created once.',
-    bg: '#1A1510',
+    bg: '#3B0808',
     dark: true,
   },
 ];
@@ -103,8 +103,8 @@ const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://goldencraft.com' },
-    { '@type': 'ListItem', position: 2, name: 'Collections', item: 'https://goldencraft.com/collections' },
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://caratspun.com' },
+    { '@type': 'ListItem', position: 2, name: 'Collections', item: 'https://caratspun.com/collections' },
   ],
 };
 
@@ -119,7 +119,7 @@ export default function CollectionsPage() {
       {/* Editorial hero */}
       <section
         className="relative flex items-end pt-[140px] pb-20"
-        style={{ backgroundColor: '#161616' }}
+        style={{ backgroundColor: '#0D47A1' }}
         aria-labelledby="collections-heading"
       >
         <div className="gc-container">
@@ -135,7 +135,7 @@ export default function CollectionsPage() {
           </h1>
           <p
             className="mt-6 max-w-[520px] text-[0.9375rem] leading-[1.75]"
-            style={{ color: 'rgba(255,255,255,0.55)' }}
+            style={{ color: 'rgba(255,255,255,0.65)' }}
           >
             Nine distinct worlds, each expressing a different facet of gold and
             craftsmanship. From everyday minimalism to once-in-a-lifetime bridal
@@ -153,13 +153,13 @@ export default function CollectionsPage() {
         <div className="gc-container">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {collections.map((col) => {
-              const textColor = col.dark ? '#FFFFFF' : '#161616';
+              const textColor = col.dark ? '#FFFFFF' : '#0D47A1';
               const mutedColor = col.dark
-                ? 'rgba(255,255,255,0.55)'
-                : 'rgba(22,22,22,0.55)';
+                ? 'rgba(255,255,255,0.7)'
+                : 'rgba(36,1,1,0.65)';
               const arrowColor = col.dark
-                ? 'rgba(255,255,255,0.8)'
-                : 'rgba(22,22,22,0.8)';
+                ? 'rgba(255,255,255,0.85)'
+                : 'rgba(36,1,1,0.85)';
 
               return (
                 <Link

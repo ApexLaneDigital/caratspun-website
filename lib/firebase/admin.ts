@@ -1,4 +1,4 @@
-// GoldenCraft - Firebase Admin SDK Initialisation
+// Carat Spun - Firebase Admin SDK Initialisation
 // SERVER-ONLY. This file must never be imported in client components.
 
 import "server-only";

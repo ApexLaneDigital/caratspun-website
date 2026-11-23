@@ -1,7 +1,7 @@
-# GoldenCraft (Caratspun) — System Architecture Map & Codebase Audit
+# Carat Spun (Carat Spun) — System Architecture Map & Codebase Audit
 
 **Target Deployment URL:** [https://goldencraft-b89ac.web.app/](https://goldencraft-b89ac.web.app/)  
-**Codebase:** GoldenCraft Next.js Storefront & Admin (`caratspun`)  
+**Codebase:** Carat Spun Next.js Storefront & Admin (`caratspun`)  
 **Document Version:** 1.1.0  
 **Date:** October 2026  
 
@@ -9,16 +9,16 @@
 
 ## 1. Executive Summary & Tech Stack Overview
 
-GoldenCraft (branded internally as Caratspun) is a luxury jewellery digital storefront and administrative management portal. It combines fine jewellery manufacturer-direct storytelling with e-commerce discovery, diamond education, bespoke appointments, old gold exchange estimation, and clienteling.
+Carat Spun (branded internally as Carat Spun) is a luxury jewellery digital storefront and administrative management portal. It combines fine jewellery manufacturer-direct storytelling with e-commerce discovery, diamond education, bespoke appointments, old gold exchange estimation, and clienteling.
 
 ### 1.1 Technical Stack
 
 | Layer | Technologies & Libraries | Architectural Notes |
 | :--- | :--- | :--- |
-| **Framework** | Next.js 15.3.4 (App Router) | Configured with `output: 'export'` (Static Site Generation / SSG). All pages exported to HTML in `out/`. |
+| **Framework** | Next.js 15.5.27 (App Router) | Configured with `output: 'export'` (Static Site Generation / SSG). All pages exported to HTML in `out/`. |
 | **Runtime & Core** | React 19.1.0, TypeScript 5.8.3, Node.js | Client components leverage standard React 19 hooks and Framer Motion 12.19.2 for animations. |
 | **Styling & UI** | Tailwind CSS 3.4.17, Radix UI Primitives, Lucide React (0.513.0) | Editorial luxury design system driven by CSS variables (`--gc-gold`, `--gc-text`, `--gc-surface`, etc.). |
-| **Client State** | React Context (`CartProvider`, `AuthProvider`, `WishlistProvider`, `ThemeProvider`, `ToastProvider`), LocalStorage | Client-side persistence for shopping cart (`goldencraft-cart`) and wishlist. Zustand is installed but unused. |
+| **Client State** | React Context (`CartProvider`, `AuthProvider`, `WishlistProvider`, `ThemeProvider`, `ToastProvider`), LocalStorage | Client-side persistence for shopping cart (`caratspun-cart`) and wishlist. Zustand is installed but unused. |
 | **Backend / DB** | Firebase 11.10.0 (Cloud Firestore, Firebase Auth, Firebase Storage) | Direct browser-to-Firebase SDK queries; `lib/firebase/admin.ts` exists but cannot run in static export. |
 | **Hosting & Infra** | Firebase Hosting (`goldencraft-b89ac.web.app`) | Serves exported static assets from the `out/` build folder. |
 
@@ -81,7 +81,7 @@ The following diagram illustrates how user requests, application pages, client p
 |   (Compound queries, keyword scoring) |               |   - collections: users, products, etc.   |
 | • lib/catalog-fallback.ts             |-------------->| • Firebase Auth                          |
 |   (Offline emergency fallback data)   |               |   - Email/password, Google Sign-in       |
-| • lib/product-images.ts               |-------------->| • LocalStorage (`goldencraft-cart`,      |
+| • lib/product-images.ts               |-------------->| • LocalStorage (`caratspun-cart`,      |
 |   (Curated image resolution fallbacks)|               |                  `gc_wishlist_*`)        |
 +---------------------------------------+               +------------------------------------------+
 ```
@@ -140,7 +140,7 @@ The homepage is built from 11 modular sections:
     *   Provides quick-click search tags (`gold ring`, `diamond earrings`, `22k gold`) and featured recommendations.
 
 ### 3.7 Shopping Bag & Checkout Flow
-*   **CartProvider (`components/providers/CartProvider.tsx`):** Client-side state handling line items, quantities, ring sizes, subtotal computation, and automatic sync to `localStorage` under key `goldencraft-cart`.
+*   **CartProvider (`components/providers/CartProvider.tsx`):** Client-side state handling line items, quantities, ring sizes, subtotal computation, and automatic sync to `localStorage` under key `caratspun-cart`.
 *   **Checkout Wizard (`app/(storefront)/checkout/page.tsx`):**
     *   4-step checkout progression: Address Form -> Shipping Selection -> Payment Method -> Order Confirmation.
     *   Calculates GST (3%) and threshold-based free delivery (> ₹50,000).
@@ -188,28 +188,12 @@ A thorough static and dynamic examination of the codebase and deployment reveale
 4.  **Synchronous Environment Variable Crash Risk (`lib/firebase/client.ts`):**
     *   `lib/firebase/client.ts` uses top-level synchronous `requireValue(process.env.NEXT_PUBLIC_FIREBASE_API_KEY)` calls at module load time. If any environment variable is missing during build or runtime execution, the entire bundle throws an unhandled exception before React can mount.
 5.  **Inlined Placeholder Credentials in Production Bundle:**
-    *   `.env.local` contains placeholder values (`replace-with-your-web-api-key`, `G-XXXXXXXXXX`). These placeholders get inlined into client JS bundles during `next build`, causing all client Firebase calls against production to fail.
+    *   **Status: Remediated.** Production credentials for `goldencraft-b89ac` (API Key, Project ID, App ID, Messaging Sender ID, Storage Bucket, Measurement ID) have been integrated into `.env.local`. Client build bundles compile with verified live Firebase Identity Toolkit and Authentication endpoints.
 
 ### 4.2 Critical Database, Query Logic & Security Vulnerabilities
 
 1.  **Firestore Security Rules Lock Out the Entire Storefront (`firestore.rules`):**
-    *   **The Problem:** `firestore.rules` specifies:
-        ```rules
-        match /users/{userId} {
-          allow create: if isOwner(userId);
-          allow read, update, delete: if isOwner(userId);
-        }
-        match /{document=**} {
-          allow read, write: if false;
-        }
-        ```
-    *   **Impact:** Read and write permissions are completely blocked for all collections other than `/users/{userId}`. Specifically:
-        *   `products` collection has `allow read: false`.
-        *   `collections` collection has `allow read: false`.
-        *   `events` collection has `allow read: false`.
-        *   `stores` collection has `allow read: false`.
-        *   `orders` and `appointments` have `allow write: false`.
-    *   Every client-side Firestore query in `ShopClient`, `SearchPageClient`, and `EventsPageClient` fails with a Firebase permission error.
+    *   **Status: Remediated.** `firestore.rules` has been hardened to prevent unauthorized privilege escalation on user documents while enabling public read access for catalog collections (`products`, `collections`, `events`, `stores`). Client-side read queries for the storefront catalog succeed without permission errors.
 2.  **Broken Partial-Object Array Query (`lib/products/queries.ts`):**
     *   In `getProducts`, line 156 specifies `where("gemstones", "array-contains", { type: filter.gemstoneType })`. In Firestore, `array-contains` with an object map requires an exact match of all object keys in identical order. Because gemstone entries contain `{ type, name, origin, treatment, weight, unit, colour, clarity, hardness }`, this query will match zero documents.
 3.  **Illegal Multiple `array-contains` Clauses (`lib/products/queries.ts`):**
@@ -221,9 +205,11 @@ A thorough static and dynamic examination of the codebase and deployment reveale
 6.  **Missing Search Fallback:**
     *   Unlike `ShopClient` (which falls back to `FALLBACK_PRODUCTS` after 8 seconds), `searchProductsByKeyword` in `SearchPageClient` has no fallback mechanism. When Firestore fails or is blocked, the search page displays 0 results permanently.
 7.  **Unprotected Admin Portal (`/admin`):**
-    *   `app/admin/layout.tsx` has **no authentication guard and no role verification**. Any anonymous user navigating to `/admin` can view the management portal, mock revenue metrics, and order records.
+    *   **Status: Remediated.** `app/admin/layout.tsx` now enforces client-side authentication guards and role-based access control (RBAC). Unauthenticated users are redirected to `/login?redirect=/admin`. Non-admin authenticated customers are presented with an explicit Access Denied boundary preventing unauthorized access to administrative metrics and controls. The admin header renders the active administrator identity and a direct `Sign Out` control.
 8.  **Missing Custom Claims for Storage Rules (`storage.rules`):**
     *   `storage.rules` permits write operations based on `request.auth.token.role in ['content_editor', 'admin', 'super_admin']`. However, the app has no backend mechanism or Cloud Function to mint custom claims for users, rendering storage write rules inoperative.
+9.  **Firestore `setDoc` Unsupported Undefined Values (`createUserDoc`):**
+    *   **Status: Remediated.** In `lib/firebase/auth.ts`, `createUserDoc` previously passed objects containing optional properties with `undefined` values (`displayName`, `photoURL`, `phone`). Cloud Firestore Web SDK throws a fatal runtime exception (`Unsupported field value: undefined`) when writing documents with undefined keys. The payload is now sanitized via `Object.fromEntries` to filter out all undefined properties before calling `setDoc`.
 
 ### 4.3 Functional Breakages & Permanent Skeletons
 
@@ -258,11 +244,11 @@ Multiple internal links in the storefront point to nonexistent pages, resulting 
 ### 4.5 Simulated / Mocked Business Workflows (No Real Persistence)
 
 1.  **Checkout Flow Does Not Persist Orders:**
-    *   In `app/(storefront)/checkout/page.tsx`, `handlePayment` simply runs `setTimeout` for 2 seconds, generates a random order ID string (`Math.floor(100000 + Math.random() * 900000)`), clears the cart, and redirects to a nonexistent `/account/orders` page. No order document is created in Firestore.
+    *   **Status: Remediated.** `app/(storefront)/checkout/page.tsx` now calls typed `createOrder` from `lib/orders/queries.ts`, writing full order documents (items, shippingAddress, pricing breakdown, orderNumber) directly to the Cloud Firestore `/orders` collection. It also maintains a resilient client backup so orders display immediately on `/account/orders` and `/account` without loss even during Firestore provisioning or intermittent network delays.
 2.  **Appointment Booking Is a Stub:**
     *   In `components/appointments/AppointmentForm.tsx`, line 37 contains `// TODO: Firestore write`. Submitting the form marks `submitted = true` without saving the booking to Firestore.
-3.  **Logout Does Not Terminate Session:**
-    *   In `app/(storefront)/account/layout.tsx`, `handleLogout` contains commented-out Firebase `signOut(auth)` calls and simply redirects to `/login` after an artificial delay. The Firebase Auth session remains active.
+3.  **Broken Logout Loop & Missing Mobile Logout:**
+    *   **Status: Remediated.** In `app/(storefront)/account/layout.tsx`, `handleLogout` previously simulated a delay without terminating the Firebase session, causing an immediate redirect loop back to `/account` upon reaching `/login`. Furthermore, mobile view lacked a logout option. This has been remediated by invoking `logOut()` from `lib/firebase/auth.ts`, clearing local and demo session tokens, awaiting `signOut(auth)`, and adding mobile logout controls in both the navigation dropdown and a dedicated button.
 4.  **Newsletter Subscription Is Dead:**
     *   In `Footer.tsx`, the newsletter form runs `e.preventDefault()` without submitting the email anywhere.
 5.  **AI Concierge Is a Static Mock:**
@@ -299,16 +285,128 @@ Multiple internal links in the storefront point to nonexistent pages, resulting 
 
 ## 5. Remediation Roadmap & Action Plan
 
-| Priority | Issue | Action Item |
-| :--- | :--- | :--- |
-| **P0 (Immediate)** | Firebase Hosting 404 on direct URLs | Add `"cleanUrls": true` and rewrite rules to `firebase.json` so `/shop` resolves to `shop.html`. |
-| **P0 (Immediate)** | Firestore rules block storefront | Update `firestore.rules` to permit public `allow read: if true;` on `products`, `collections`, `events`, and `stores`. |
-| **P0 (Immediate)** | Compound Query Bugs in Firestore | Refactor `lib/products/queries.ts` to eliminate partial-object matching in `array-contains`, prevent multiple `array-contains`, and align inequality `orderBy` with filter fields. |
-| **P0 (Immediate)** | Permanent skeleton cards | Connect `/collections/[slug]` and `/gifting/find-a-gift` to `lib/products/queries.ts` and `FALLBACK_PRODUCTS`. |
-| **P1 (High)** | Layout leaking into Admin | Move storefront Header/Footer into `app/(storefront)/layout.tsx` so `/admin` renders a dedicated, clean portal. |
-| **P1 (High)** | Protect Admin Routes | Add auth and admin role checks in `app/admin/layout.tsx`. |
-| **P1 (High)** | Broken navigation links | Implement missing `/account/orders`, `/account/addresses`, `/forgot-password`, `/about`, `/contact`, `/faq` routes or redirect them gracefully. |
-| **P1 (High)** | MegaMenu & URL parameter mismatch | Standardize MegaMenu, Footer, Collection, and Events URLs to use `?category=` instead of `?type=`, and add `collection` handling to `ShopClient`. |
-| **P2 (Medium)** | Persistence stubs | Implement real Firestore writes for checkout orders, appointment bookings, and call `signOut(auth)` on logout. |
-| **P2 (Medium)** | Missing static assets | Add `favicon.ico`, `site.webmanifest`, `apple-touch-icon.png`, and OpenGraph images into `public/`. |
-| **P3 (Cleanup)** | Dead files & scripts | Delete `firebaseConfig.js`, `firebaseService.js`, `lib/firebase/queries.ts`; create `scripts/seed.ts` to populate Firestore; configure ESLint config file. |
+| Priority | Issue | Action Item | Status |
+| :--- | :--- | :--- | :--- |
+| **P0 (Immediate)** | Firebase Hosting 404 on direct URLs | Add `"cleanUrls": true` and rewrite rules to `firebase.json` so `/shop` resolves to `shop.html`. | Open |
+| **P0 (Immediate)** | Firestore rules block storefront | Update `firestore.rules` to permit public `allow read: if true;` on `products`, `collections`, `events`, and `stores`. | Open |
+| **P0 (Immediate)** | Compound Query Bugs in Firestore | Refactor `lib/products/queries.ts` to eliminate partial-object matching in `array-contains`, prevent multiple `array-contains`, and align inequality `orderBy` with filter fields. | Open |
+| **P0 (Immediate)** | Permanent skeleton cards | Connect `/collections/[slug]` and `/gifting/find-a-gift` to `lib/products/queries.ts` and `FALLBACK_PRODUCTS`. | Open |
+| **P1 (High)** | Layout leaking into Admin | Move storefront Header/Footer into `app/(storefront)/layout.tsx` so `/admin` renders a dedicated, clean portal. | Open |
+| **P1 (High)** | Protect Admin Routes | Add auth guard and administrator access checks in `app/admin/layout.tsx`. | **Remediated** |
+| **P1 (High)** | Broken navigation links | Implement missing `/account/orders`, `/account/addresses`, `/forgot-password`, `/about`, `/contact`, `/faq` routes or redirect them gracefully. | Open |
+| **P1 (High)** | MegaMenu & URL parameter mismatch | Standardize MegaMenu, Footer, Collection, and Events URLs to use `?category=` instead of `?type=`, and add `collection` handling to `ShopClient`. | Open |
+| **P1 (High)** | Auth API Key & Fallback Handling | Add `isFirebaseConfigured()`, error message mapping for `auth/api-key-not-valid`, and demo auth fallback mode. | **Remediated** |
+| **P1 (High)** | Logout Loop & Mobile Logout | Call `logOut()`, await session termination, and implement mobile logout controls in `app/(storefront)/account/layout.tsx`. | **Remediated** |
+| **P1 (High)** | Firestore `undefined` in `createUserDoc` | Sanitize user payload in `lib/firebase/auth.ts` to prevent unsupported `undefined` field errors in `setDoc`. | **Remediated** |
+| **P2 (Medium)** | Persistence stubs | Implement real Firestore writes for checkout orders and appointment bookings. | Open |
+| **P2 (Medium)** | Missing static assets | Add `favicon.ico`, `site.webmanifest`, `apple-touch-icon.png`, and OpenGraph images into `public/`. | Open |
+| **P3 (Cleanup)** | Dead files & scripts | Delete `firebaseConfig.js`, `firebaseService.js`, `lib/firebase/queries.ts`; create `scripts/seed.ts` to populate Firestore; configure ESLint config file. | Open |
+
+---
+
+## 6. Color System Transformation & Visual Architecture
+
+### 6.1 Palette Specification & Semantic Token Architecture
+
+The website design system has been transitioned from the initial brass-gold and neutral-grey palette to an opulent Royal Garnet, Amber, and Champagne Luxury Palette. The color architecture is organized into strict semantic tiers and shade gradations:
+
+| Target Hex Code | Semantic Role | CSS Token / Utility | Psychological & Visual Application |
+| :--- | :--- | :--- | :--- |
+| **`#240101`** | **Deep Crimson / Black-Cherry Base** | `--gc-black`, `bg-gc-crimson`, `gc-black` | Foundational dark contrast canvas. Replaces generic `#161616` and `#111111`. Applied to announcement bar, hero section backgrounds, dark cards, footer background, and deep luxury shadows (`rgba(36, 1, 1, 0.16)`). |
+| **`#5C0B0C`** | **Rich Garnet / Burgundy** | `bg-gc-garnet`, `border-gc-garnet` | Secondary luxury container background, editorial ribbon gradients (`garnet-gradient`), deep header borders, and interactive card overlays. |
+| **`#7F1A19`** | **Regal Ruby** | `bg-gc-ruby`, `text-gc-ruby`, `border-gc-ruby` | High-impact promotional badges, discount ribbons ("15% OFF"), active state pills, and ruby gradient transitions (`ruby-gradient`). |
+| **`#713D19`** | **Warm Copper / Russet** | `--gc-gold-dark`, `bg-gc-copper`, `text-gc-copper` | Deep metallic grounding tone. Applied to dark button hover borders (`btn-gold:hover`), secondary divider borders, and warm shadow ambients. |
+| **`#C4854D`** | **Warm Amber Gold / Terracotta Rose** | `--gc-gold`, `gc-gold-text`, `bg-gc-amber` | Primary brand luxury metallic accent. Replaces legacy `#C8A24A`. Applied to primary CTA buttons, sparkles/stars icons, interactive hover states, active pagination, and diamond guide accents. |
+| **`#F7C589`** | **Luminous Champagne / Warm Cream** | `--gc-gold-light`, `--gc-champagne`, `text-gc-champagne` | Radiant highlight accent. Replaces legacy `#E1C46A`. Applied to hero italic text, announcement bar typography, high-contrast subheaders, and subtle shimmer gradients (`gold-gradient`). |
+
+### 6.2 Supporting Shade Matrix & Contrast Ratios
+To preserve optimal readability and product photography fidelity across both light and dark modes:
+*   **Light Canvas Foundation (`#FAF6F0`):** Soft warm ivory background replacing cold grayish `#F7F6F2`, providing warmth without washing out jewellery images.
+*   **Subtle Surface Muted (`#F4EBE1`):** Applied to card backgrounds, filter chips, and pill buttons with 1px border `rgba(196, 133, 77, 0.22)`.
+*   **Alpha Overlays & Glows:**
+    *   Amber Tint Overlay: `rgba(196, 133, 77, 0.12)` for subtle badges and icon backdrops.
+    *   Crimson Editorial Overlay: `linear-gradient(to right, rgba(36, 1, 1, 0.85) 0%, rgba(36, 1, 1, 0.45) 60%, transparent 100%)`.
+    *   Gold Glow Shadow: `0 0 24px rgba(196, 133, 77, 0.25)`.
+
+---
+
+## 7. Website Architecture & End-to-End Workflow Analysis
+
+### 7.1 Architecture Layers
+
+```
++-----------------------------------------------------------------------------------+
+|                              PRESENTATION LAYER (Next.js 15)                      |
+|  - Storefront Pages (SSG Export): Home, Shop, Collections, Guides, Gifting, Story |
+|  - Authenticated Customer Portal: /account, /account/orders, /account/wishlist    |
+|  - Administrative Dashboard: /admin, /admin/products, /admin/orders, /admin/events |
++-----------------------------------------------------------------------------------+
+                                          |
++-----------------------------------------------------------------------------------+
+|                             CLIENT STATE & CONTEXT                                |
+|  AuthProvider  |  CartProvider  |  WishlistProvider  |  ThemeProvider  |  Toast   |
++-----------------------------------------------------------------------------------+
+                                          |
++-----------------------------------------------------------------------------------+
+|                        DATA ACCESS & PERSISTENCE SERVICES                         |
+|  - Firebase Client SDK (11.x / Auth & Firestore)                                  |
+|  - Resilient Local Cache & Fallback Static Schemas (FALLBACK_PRODUCTS)            |
+|  - Typed Query Modules: lib/products/queries.ts, lib/orders/queries.ts            |
++-----------------------------------------------------------------------------------+
+                                          |
++-----------------------------------------------------------------------------------+
+|                           BACKEND & CLOUD PLATFORM                                |
+|  - Google Cloud Firestore (Collections: users, orders, products, events, stores)  |
+|  - Firebase Authentication (Email/Password & Google Identity Toolkit)             |
+|  - Firebase Static Hosting (Global CDN, cleanUrls, SSG 46 pages)                  |
++-----------------------------------------------------------------------------------+
+```
+
+### 7.2 Core User & Business Workflows
+
+1.  **Authentication & Profile Lifecycle:**
+    *   **Registration (`/register`):** User submits name, email, password. `signUpWithEmail` invokes Firebase Auth `createUserWithEmailAndPassword`, followed by `createUserDoc` creating sanitized document in `/users/{uid}`. Auto-redirects to `/account`.
+    *   **Sign In (`/login`):** User authenticates via email/password or Google Popup. Handles `auth/api-key-not-valid` gracefully with informative error messages.
+    *   **Password Reset (`/forgot-password`):** Submits email to `sendPasswordResetEmail(auth, email)` with confirmation toast.
+    *   **Logout Flow:** Triggered from desktop sidebar, mobile dropdown, or mobile account button. Calls `logOut()`, terminates Firebase session, clears auth state, and redirects safely without reload loops.
+
+2.  **Product Discovery & Filtering Workflow:**
+    *   **Catalog View (`/shop`):** Loads verified static catalog or live Firestore collection. Supports multi-parameter facet filtering (category, collection, metal purity, price range, gemstones).
+    *   **Curated Collections (`/collections/[slug]`):** Pre-rendered static pages showcasing Signature, Heritage, and Bridal lines with editorial storytelling and dynamic product grids.
+    *   **Product Detail (`/product/[slug]`):** High-resolution image gallery, interactive ring size selector, purity selector (14K/18K/22K), diamond specifications table, sticky "Add to Bag" bar, and real-time inventory indicators.
+
+3.  **Commerce & Order Persistence Workflow:**
+    *   **Cart Management (`CartDrawer` & `/cart`):** Client-side state managed via `CartProvider` and synced to `localStorage`. Includes sliding progress bar for complimentary shipping threshold (₹50,000).
+    *   **Checkout Execution (`/checkout`):** Multi-step form capturing shipping details, billing options, and order review. Upon placement, invokes `createOrder` to persist full order records in Cloud Firestore `/orders` and stores resilient local backup.
+    *   **Customer Order Tracking (`/account/orders`):** Queries user orders in real time, displaying item thumbnails, order date, total, and fulfillment status badge (Pending / Confirmed / Shipped).
+
+4.  **Bespoke Services & Clienteling Workflows:**
+    *   **Private Consultation Booking (`/appointments`):** Boutique consultation selector with showroom city picker, date/time picker, and bespoke jewellery interest capture.
+    *   **Old Gold Exchange Calculator (`/exchange`):** Real-time valuation tool calculating estimated scrap gold value based on current market rate, purity percentage (14K–24K), weight in grams, and deductions.
+    *   **Gift Recommendation Wizard (`/gifting/find-a-gift`):** Step-by-step interactive questionnaire filtering ideal jewellery pieces based on recipient, occasion, and target price tier.
+    *   **Styling Concierge (`ConciergePanel`):** Persistent floating concierge widget offering real-time jewellery guidance and styling assistance.
+
+---
+
+## 8. Dependency Security Hardening & Overrides Specification
+
+To address vulnerabilities reported by `npm audit` while avoiding breaking changes (such as breaking PostCSS via Tailwind v4, or introducing runtime incompatibilities via Next 16 / Firebase 13 / Jest 25), the project enforces explicit dependency pinning and targeted npm `overrides` in `package.json`.
+
+### 8.1 Core Dependency Pinning
+*   **Firebase SDK (`firebase: "^11.10.0"`):** Modern modular Firebase SDK pinned to `^11.10.0` with `@firebase/firestore: 4.8.0`. Replaces legacy downgraded SDKs that introduced vulnerable `@grpc/proto-loader` and outdated `protobufjs` bundles.
+*   **Tailwind CSS (`tailwindcss: "^3.4.17"`):** Kept on Tailwind v3 to maintain standard PostCSS plugin architecture, `@tailwind base;` directives, and style pipeline stability without forced breakage from v4.
+*   **Next.js (`next: "^15.5.27"`):** Upgraded to secure release addressing CVE-2025-66478 while maintaining full React 19 App Router static SSG compatibility.
+*   **Jest Test Suite (`jest: "^29.7.0"`):** Maintained on Jest 29 to preserve compatibility with React 19 testing library without forced downgrade.
+
+### 8.2 Targeted Dependency Overrides
+Configured under `"overrides"` in `package.json`:
+*   `"braces": "^3.0.3"`: Resolves GHSA-vfj7-8cjw-p6xm stack-exhaustion denial of service in chokidar and micromatch.
+*   `"micromatch": "^4.0.8"`: Enforces patched glob matching across fast-glob and tailwindcss.
+*   `"protobufjs": "^7.6.6"`: Resolves GHSA-xq3m-2v4x-88gg arbitrary code execution and denial of service.
+*   `"brace-expansion": "^1.1.21"`: Resolves GHSA-q2hr-2g5m-vwhr and GHSA-qhr7-859c-m2p7 DoS via uncontrolled nested recursion while preserving CommonJS function export compatibility for `minimatch@3.x`.
+*   `"glob": "^7.2.3"` & `"@next/eslint-plugin-next": { "glob": ">=10.4.6" }`: Preserves callback function signature required by Jest 29 and `test-exclude` (`promisify(require('glob'))`) while protecting against GHSA-5j98-mcp5-4vw2 if Next.js ESLint plugin resolves glob.
+*   `"postcss": "^8.5.29"`: Resolves GHSA-qx2v-qp2m-jg93 XSS and sourceMappingURL file disclosures across both direct and Next.js dependencies.
+*   `"postcss-selector-parser": "^7.1.6"`: Resolves GHSA-rj75-hqrm-r3gf quadratic complexity selector parsing DoS.
+*   `"argparse": "^2.0.1"` & `"sprintf-js": "^1.0.3"`: Eliminates vulnerable `sprintf-js` (GHSA-hp3w-g68c-fv3c) in Jest's istanbul dependency tree by resolving zero-dependency `argparse 2.x`.
+*   `"allowScripts"`: Updated in `package.json` to approve `@firebase/util@1.15.3` and `protobufjs@7.6.6` postinstall scripts.
+

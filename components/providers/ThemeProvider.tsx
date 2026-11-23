@@ -10,12 +10,12 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'ivory',
+  theme: 'noir',
   setTheme: () => void 0,
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('ivory');
+  const [theme, setThemeState] = useState<Theme>('noir');
 
   useEffect(() => {
     const stored = localStorage.getItem('gc-theme') as Theme | null;

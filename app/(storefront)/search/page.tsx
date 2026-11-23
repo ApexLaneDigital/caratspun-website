@@ -3,17 +3,17 @@ import { Suspense } from 'react';
 import { SearchPageClient } from '@/components/search/SearchPageClient';
 
 export const metadata: Metadata = {
-  title: 'Search Jewellery | GoldenCraft',
+  title: 'Search Jewellery | Caratspun',
   description:
-    'Search GoldenCraft jewellery by name, category, metal, gemstone, diamond details, tags, or description.',
+    'Search Caratspun jewellery by name, category, metal, gemstone, diamond details, tags, or description.',
   alternates: {
-    canonical: 'https://goldencraft.com/search',
+    canonical: 'https://caratspun.com/search',
   },
   openGraph: {
-    title: 'Search Jewellery | GoldenCraft',
+    title: 'Search Jewellery | Caratspun',
     description:
-      'Find rings, earrings, necklaces, bracelets, gold jewellery, diamonds, and more with GoldenCraft search.',
-    url: 'https://goldencraft.com/search',
+      'Find rings, earrings, necklaces, bracelets, gold jewellery, diamonds, and more with Caratspun search.',
+    url: 'https://caratspun.com/search',
   },
 };
 

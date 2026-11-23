@@ -2,11 +2,14 @@ import type { Metadata } from 'next';
 import { EventsPageClient } from '@/components/events/EventsPageClient';
 
 export const metadata: Metadata = {
-  title: 'Events | GoldenCraft',
+  title: 'Events | Caratspun',
   description:
-    'See GoldenCraft events, product launches, private previews, and new arrival announcements.',
-  alternates: {
-    canonical: 'https://goldencraft.com/events',
+    'Discover exclusive Caratspun jewellery showcases, trunk shows, and private events.',
+  openGraph: {
+    title: 'Events | Caratspun',
+    description:
+      'Discover exclusive Caratspun jewellery showcases, trunk shows, and private events.',
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630 }],
   },
 };
 

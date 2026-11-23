@@ -123,23 +123,23 @@ const menuContent: Record<string, React.ReactNode> = {
       </div>
 
       {/* Featured / Editorial */}
-      <div className="px-8 py-10 bg-[var(--gc-surface-muted)]">
-        <p className="gc-eyebrow mb-6">Featured</p>
+      <div className="px-8 py-10 bg-gradient-to-br from-[#0D47A1] via-[#0A3880] to-[#092552] border-l border-[#90CAF9]/30 text-white">
+        <span className="gc-badge gc-badge-amber mb-6 text-[0.5625rem]">Featured</span>
         <div className="space-y-6">
           <Link href="/collections/signature" className="group block">
-            <div className="aspect-[4/3] bg-[var(--gc-border)] rounded-sm overflow-hidden mb-3">
-              <div className="w-full h-full bg-gradient-to-br from-[var(--gc-surface-muted)] to-[var(--gc-border)] flex items-center justify-center">
-                <span className="text-[var(--gc-text-subtle)] text-xs tracking-widest uppercase">Signature</span>
+            <div className="aspect-[4/3] bg-[#0D47A1] border border-[#90CAF9]/40 rounded-sm overflow-hidden mb-3">
+              <div className="w-full h-full bg-gradient-to-br from-[#0D47A1]/40 to-[#0A3880] flex items-center justify-center">
+                <span className="text-[#90CAF9] text-xs tracking-widest uppercase font-semibold">Signature</span>
               </div>
             </div>
-            <p className="text-sm font-medium text-[var(--gc-text)] group-hover:text-[var(--gc-gold)] transition-colors">
-              GoldenCraft Signature
+            <p className="text-sm font-medium text-white group-hover:text-[#90CAF9] transition-colors">
+              Caratspun Signature
             </p>
-            <p className="text-xs text-[var(--gc-text-muted)] mt-1">Explore the collection →</p>
+            <p className="text-xs text-[#90CAF9]/80 mt-1">Explore the collection →</p>
           </Link>
           <Link
             href="/new"
-            className="flex items-center gap-2 text-xs font-[500] tracking-[0.12em] uppercase text-[var(--gc-gold)] hover:gap-3 transition-all"
+            className="flex items-center gap-2 text-xs font-[500] tracking-[0.12em] uppercase text-[#90CAF9] hover:gap-3 transition-all"
           >
             New Arrivals <ArrowRight size={12} />
           </Link>
@@ -152,7 +152,7 @@ const menuContent: Record<string, React.ReactNode> = {
     <div className="grid grid-cols-4 gap-0">
       <div className="col-span-3 grid grid-cols-3 divide-x divide-[var(--gc-border)]">
         {[
-          { name: 'GoldenCraft Signature', slug: 'signature', desc: 'Modern forms, timeless gold.' },
+          { name: 'Caratspun Signature', slug: 'signature', desc: 'Modern forms, timeless gold.' },
           { name: 'Heritage', slug: 'heritage', desc: 'Inspired by classical Indian craft.' },
           { name: 'Modern Minimal', slug: 'modern-minimal', desc: 'Less material, more meaning.' },
           { name: 'The Bridal Edit', slug: 'bridal', desc: 'For the most important day.' },
@@ -164,10 +164,10 @@ const menuContent: Record<string, React.ReactNode> = {
         ].slice(0, 6).map((col) => (
           <div key={col.slug} className="px-8 py-10">
             <Link href={`/collections/${col.slug}`} className="group block">
-              <div className="aspect-video bg-[var(--gc-surface-muted)] rounded-sm overflow-hidden mb-4 gc-image-overlay">
+              <div className="aspect-video bg-[var(--gc-surface-muted)] rounded-sm overflow-hidden mb-4 gc-image-overlay border border-[#90CAF9]/30">
                 <div className="w-full h-full bg-gradient-to-br from-[var(--gc-surface-muted)] to-[var(--gc-border)]" />
               </div>
-              <p className="text-sm font-medium text-[var(--gc-text)] group-hover:text-[var(--gc-gold)] transition-colors">
+              <p className="text-sm font-medium text-[var(--gc-text)] group-hover:text-[#2196F3] transition-colors">
                 {col.name}
               </p>
               <p className="text-xs text-[var(--gc-text-muted)] mt-1">{col.desc}</p>
@@ -175,19 +175,19 @@ const menuContent: Record<string, React.ReactNode> = {
           </div>
         ))}
       </div>
-      <div className="px-8 py-10 bg-[var(--gc-black)] flex flex-col justify-between">
+      <div className="px-8 py-10 bg-gradient-to-br from-[#0D47A1] via-[#0A3880] to-[#0D47A1] text-white flex flex-col justify-between border-l border-[#90CAF9]/40">
         <div>
-          <p className="gc-eyebrow mb-4" style={{ color: 'var(--gc-gold)' }}>New Season</p>
+          <span className="gc-badge gc-badge-amber mb-4 text-[0.5625rem]">New Season</span>
           <h3 className="text-2xl font-light text-white" style={{ fontFamily: 'var(--font-display)' }}>
-            The Signature<br />Collection 2026
+            The Signature<br /><span className="gc-gold-gradient-text">Collection 2026</span>
           </h3>
-          <p className="text-sm text-gray-400 mt-3 leading-relaxed">
-            Modern forms sculpted from 18K gold. A new chapter in GoldenCraft craftsmanship.
+          <p className="text-sm text-[#FFFFFF]/85 mt-3 leading-relaxed">
+            Modern forms sculpted from 18K gold. A new chapter in Caratspun craftsmanship.
           </p>
         </div>
         <Link
           href="/collections/signature"
-          className="inline-flex items-center gap-2 text-xs font-[500] tracking-[0.14em] uppercase text-white hover:text-[var(--gc-gold)] transition-colors mt-8"
+          className="btn-ruby inline-flex items-center gap-2 text-xs font-[500] tracking-[0.14em] uppercase text-white mt-8 self-start"
         >
           Explore Collection <ArrowRight size={12} />
         </Link>

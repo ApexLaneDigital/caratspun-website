@@ -1,4 +1,4 @@
-// GoldenCraft - Order Types
+// Carat Spun - Order Types
 
 import type { Address, Material } from "./";
 

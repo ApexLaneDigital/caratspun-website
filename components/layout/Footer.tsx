@@ -18,11 +18,11 @@ const footerLinks = {
     ],
   },
   about: {
-    title: 'About GoldenCraft',
+    title: 'About Caratspun',
     links: [
-      { label: 'Our Story', href: '/about' },
-      { label: 'Craftsmanship', href: '/craftsmanship' },
-      { label: 'Manufacturing', href: '/about#manufacturing' },
+      { label: 'Our Story', href: '/collections' },
+      { label: 'Craftsmanship', href: '/guides/gold' },
+      { label: 'Manufacturing', href: '/guides' },
       { label: 'Collections', href: '/collections' },
       { label: 'Events', href: '/events' },
     ],
@@ -30,9 +30,9 @@ const footerLinks = {
   care: {
     title: 'Customer Care',
     links: [
-      { label: 'Contact Us', href: '/contact' },
-      { label: 'FAQs', href: '/faq' },
-      { label: 'Shipping Policy', href: '/faq#shipping' },
+      { label: 'Contact Us', href: '/stores' },
+      { label: 'FAQs', href: '/exchange' },
+      { label: 'Shipping Policy', href: '/terms' },
       { label: 'Returns & Exchange', href: '/exchange' },
       { label: 'Care Guide', href: '/guides#care' },
       { label: 'Size Guide', href: '/guides#sizing' },
@@ -43,7 +43,7 @@ const footerLinks = {
     links: [
       { label: 'Diamond Guide', href: '/guides/diamond' },
       { label: 'Gold Guide', href: '/guides/gold' },
-      { label: 'Gemstone Guide', href: '/guides/gemstones' },
+      { label: 'Gemstone Guide', href: '/guides/gemstone' },
       { label: 'Silver Guide', href: '/guides/silver' },
     ],
   },
@@ -61,7 +61,7 @@ export function Footer() {
   return (
     <footer
       className="border-t border-[var(--gc-border)]"
-      style={{ backgroundColor: 'var(--gc-black)', color: 'var(--gc-background)' }}
+      style={{ backgroundColor: '#0A111A', color: '#FFFFFF' }}
       role="contentinfo"
     >
       {/* Newsletter strip */}
@@ -72,9 +72,9 @@ export function Footer() {
         <div className="gc-container py-12">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
             <div>
-              <p className="gc-eyebrow mb-2" style={{ color: 'var(--gc-gold)' }}>
+              <span className="gc-badge gc-badge-amber mb-3 text-[0.5625rem]">
                 Stay Connected
-              </p>
+              </span>
               <h3
                 className="text-2xl font-light text-white"
                 style={{ fontFamily: 'var(--font-display)' }}
@@ -83,7 +83,7 @@ export function Footer() {
               </h3>
             </div>
             <form
-              className="flex gap-0 w-full md:w-auto min-w-[340px]"
+              className="flex gap-2 w-full md:w-auto min-w-[340px]"
               onSubmit={(e) => e.preventDefault()}
               aria-label="Newsletter subscription"
             >
@@ -94,13 +94,12 @@ export function Footer() {
                 id="footer-email"
                 type="email"
                 placeholder="Your email address"
-                className="flex-1 px-4 py-3 text-sm bg-white/5 border border-white/10 text-white placeholder-white/40 outline-none focus:border-[var(--gc-gold)] transition-colors"
+                className="flex-1 px-4 py-3 text-sm bg-white/5 border border-white/10 text-white placeholder-white/40 outline-none focus:border-[#B8975A] transition-colors rounded-sm"
                 required
               />
               <button
                 type="submit"
-                className="px-6 py-3 text-[0.6875rem] font-[500] tracking-[0.14em] uppercase bg-[var(--gc-gold)] text-white hover:bg-[var(--gc-gold-dark)] transition-colors whitespace-nowrap"
-                style={{ '--gc-gold-dark': '#A8832A' } as React.CSSProperties}
+                className="btn-garnet py-3 px-6 text-[0.6875rem]"
               >
                 Subscribe
               </button>
@@ -151,44 +150,44 @@ export function Footer() {
                 className="text-base font-light tracking-[0.22em] uppercase text-white"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
-                GoldenCraft
+                Caratspun
               </span>
             </Link>
 
             {/* Legal */}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs" style={{ color: 'rgba(255,255,255,0.35)' }}>
-              <span>© {new Date().getFullYear()} GoldenCraft. All rights reserved.</span>
-              <Link href="/privacy" className="hover:text-white/60 transition-colors">Privacy Policy</Link>
+              <span>© {new Date().getFullYear()} Caratspun. All rights reserved.</span>
+              <Link href="/privacy-policy" className="hover:text-white/60 transition-colors">Privacy Policy</Link>
               <Link href="/terms" className="hover:text-white/60 transition-colors">Terms of Use</Link>
             </div>
 
             {/* Social */}
             <div className="flex items-center gap-4" aria-label="Follow us on social media">
               <Link
-                href="https://instagram.com/goldencraft"
+                href="https://instagram.com/caratspun"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Follow GoldenCraft on Instagram"
+                aria-label="Follow Caratspun on Instagram"
                 className="p-2 hover:text-[var(--gc-gold)] transition-colors"
                 style={{ color: 'rgba(255,255,255,0.5)' }}
               >
                 <Instagram size={18} strokeWidth={1.5} />
               </Link>
               <Link
-                href="https://facebook.com/goldencraft"
+                href="https://facebook.com/caratspun"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Follow GoldenCraft on Facebook"
+                aria-label="Follow Caratspun on Facebook"
                 className="p-2 hover:text-[var(--gc-gold)] transition-colors"
                 style={{ color: 'rgba(255,255,255,0.5)' }}
               >
                 <Facebook size={18} strokeWidth={1.5} />
               </Link>
               <Link
-                href="https://youtube.com/goldencraft"
+                href="https://youtube.com/caratspun"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="GoldenCraft on YouTube"
+                aria-label="Caratspun on YouTube"
                 className="p-2 hover:text-[var(--gc-gold)] transition-colors"
                 style={{ color: 'rgba(255,255,255,0.5)' }}
               >

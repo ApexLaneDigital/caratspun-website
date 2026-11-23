@@ -1,4 +1,4 @@
-// GoldenCraft — /gifting page (Server Component)
+// Caratspun — /gifting page (Server Component)
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -7,17 +7,17 @@ import { RecipientSection } from '@/components/home/RecipientSection';
 import { GiftFinderTeaser } from '@/components/home/GiftFinderTeaser';
 
 export const metadata: Metadata = {
-  title: 'Gifting | GoldenCraft',
+  title: 'Gifting | Caratspun',
   description:
-    'Discover the art of gifting with GoldenCraft. Shop by recipient, find a gift in minutes with the Gift Finder, and explore luxury gift packaging, gold coins and gift cards.',
+    'Discover the art of gifting with Caratspun. Shop by recipient, find a gift in minutes with the Gift Finder, and explore luxury gift packaging, gold coins and gift cards.',
   alternates: {
-    canonical: 'https://goldencraft.com/gifting',
+    canonical: 'https://caratspun.com/gifting',
   },
   openGraph: {
-    title: 'The Art of Gifting | GoldenCraft',
+    title: 'The Art of Gifting | Caratspun',
     description:
-      'Every piece a memory. GoldenCraft luxury jewellery gifting — personalised, beautifully packaged and delivered with care.',
-    url: 'https://goldencraft.com/gifting',
+      'Every piece a memory. Caratspun luxury jewellery gifting — personalised, beautifully packaged and delivered with care.',
+    url: 'https://caratspun.com/gifting',
   },
 };
 
@@ -30,7 +30,7 @@ const giftServices = [
     icon: Package,
     title: 'Gift Packaging',
     description:
-      'Every GoldenCraft piece ships in a signature ivory gift box with gold-foil branding, a satin ribbon and tissue paper. Upgrade to our velvet presentation case for an unforgettable unboxing.',
+      'Every Caratspun piece ships in a signature ivory gift box with gold-foil branding, a satin ribbon and tissue paper. Upgrade to our velvet presentation case for an unforgettable unboxing.',
     cta: 'Learn More',
     href: '/gifting/packaging',
   },
@@ -46,7 +46,7 @@ const giftServices = [
     icon: CreditCard,
     title: 'Gift Cards',
     description:
-      'Give the gift of choice. GoldenCraft gift cards are available digitally (instant delivery) and as physical cards. Any value from ₹1,000 to ₹5,00,000. Never expires.',
+      'Give the gift of choice. Caratspun gift cards are available digitally (instant delivery) and as physical cards. Any value from ₹1,000 to ₹5,00,000. Never expires.',
     cta: 'Buy a Gift Card',
     href: '/gifting/gift-card',
   },
@@ -104,25 +104,23 @@ export default function GiftingPage() {
         />
 
         <div className="gc-container relative z-10">
-          <p className="gc-eyebrow mb-5" style={{ color: 'var(--gc-gold)' }}>
-            Gifting
-          </p>
+          <span className="gc-badge gc-badge-garnet mb-5 text-[0.6875rem] font-semibold tracking-[0.16em] inline-block shadow-xs">
+            Bespoke Gifting Atelier
+          </span>
           <h1
             id="gifting-heading"
-            className="gc-hero-title text-balance"
-            style={{ color: 'var(--gc-text)' }}
+            className="gc-hero-title text-balance gc-garnet-gradient-text"
           >
             The Art of Gifting
           </h1>
           <p
-            className="mt-6 text-[1.125rem] leading-[1.75] max-w-[480px] mx-auto"
-            style={{ color: 'var(--gc-text-muted)' }}
+            className="mt-6 text-[1.125rem] leading-[1.75] max-w-[480px] mx-auto text-gc-ruby font-light"
           >
             Every piece a memory.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-4 justify-center">
-            <Link href="/gifting/find-a-gift" className="btn-primary">
+            <Link href="/gifting/find-a-gift" className="btn-garnet shadow-garnet">
               Start the Gift Finder
               <ArrowRight size={14} aria-hidden="true" />
             </Link>
@@ -148,10 +146,10 @@ export default function GiftingPage() {
         <div className="gc-container">
           {/* Header */}
           <div className="text-center mb-14">
-            <p className="gc-eyebrow mb-4">Services</p>
+            <p className="gc-eyebrow mb-3 text-gc-ruby font-semibold">Services</p>
             <h2
               id="gift-services-heading"
-              className="gc-section-title"
+              className="gc-section-title gc-garnet-gradient-text"
             >
               Gift Services
             </h2>
@@ -165,19 +163,24 @@ export default function GiftingPage() {
 
           {/* Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {giftServices.map((service) => {
+            {giftServices.map((service, idx) => {
               const Icon = service.icon;
+              const iconStyles = [
+                { bg: 'rgba(92,11,12,0.1)', color: '#0D47A1' },
+                { bg: 'rgba(196,133,77,0.15)', color: '#B8975A' },
+                { bg: 'rgba(113,61,25,0.12)', color: '#B8975A' },
+              ][idx % 3]!;
               return (
                 <div
                   key={service.title}
-                  className="gc-card p-8 flex flex-col"
+                  className="gc-callout-ivory p-8 flex flex-col border rounded-sm transition-all duration-300 hover:border-gc-garnet hover:shadow-garnet"
                 >
                   {/* Icon */}
                   <div
                     className="w-12 h-12 rounded-sm flex items-center justify-center mb-6"
                     style={{
-                      backgroundColor: 'rgba(200,162,74,0.1)',
-                      color: 'var(--gc-gold)',
+                      backgroundColor: iconStyles.bg,
+                      color: iconStyles.color,
                     }}
                   >
                     <Icon size={22} strokeWidth={1.5} />
@@ -199,8 +202,7 @@ export default function GiftingPage() {
 
                   <Link
                     href={service.href}
-                    className="mt-6 inline-flex items-center gap-2 text-[0.75rem] font-[500] tracking-[0.12em] uppercase transition-colors hover:text-[var(--gc-gold)]"
-                    style={{ color: 'var(--gc-text)' }}
+                    className="mt-6 inline-flex items-center gap-2 text-[0.75rem] font-[600] tracking-[0.12em] uppercase transition-colors text-gc-garnet hover:text-gc-ruby"
                   >
                     {service.cta}
                     <ArrowRight size={13} aria-hidden="true" />
@@ -221,8 +223,8 @@ export default function GiftingPage() {
         <div className="gc-container">
           {/* Header */}
           <div className="text-center mb-16">
-            <p className="gc-eyebrow mb-4">The Process</p>
-            <h2 id="how-it-works-heading" className="gc-section-title">
+            <p className="gc-eyebrow mb-3 text-gc-ruby font-semibold">The Process</p>
+            <h2 id="how-it-works-heading" className="gc-section-title gc-garnet-gradient-text">
               How It Works
             </h2>
           </div>
@@ -236,11 +238,9 @@ export default function GiftingPage() {
                   {/* Step number */}
                   <div className="flex items-center gap-3 mb-5">
                     <span
-                      className="text-[2.5rem] leading-none font-[300] tracking-[-0.04em]"
+                      className="text-[2.5rem] leading-none font-[300] tracking-[-0.04em] text-transparent bg-clip-text bg-gradient-to-r from-gc-garnet to-gc-amber"
                       style={{
                         fontFamily: 'var(--font-display)',
-                        color: 'var(--gc-gold)',
-                        opacity: 0.4,
                       }}
                       aria-hidden="true"
                     >

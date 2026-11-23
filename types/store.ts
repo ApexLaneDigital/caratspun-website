@@ -1,4 +1,4 @@
-// GoldenCraft - Store Types
+// Carat Spun - Store Types
 
 export type StoreService =
   | "general"

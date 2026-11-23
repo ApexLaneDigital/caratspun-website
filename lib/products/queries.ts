@@ -1,4 +1,4 @@
-// GoldenCraft - Firestore Product Query Functions
+// Carat Spun - Firestore Product Query Functions
 // All queries target the "products" collection.
 // Compound queries that combine multiple where() clauses require corresponding
 // composite indexes in Firestore. See firestore.indexes.json.
@@ -16,13 +16,25 @@ import {
   type QueryDocumentSnapshot,
   type QueryConstraint,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase/client";
+import { db, isFirebaseConfigured } from "@/lib/firebase/client";
 import type { Product, ProductFilter, ProductSortOption } from "@/types";
+import { FALLBACK_PRODUCTS } from "@/lib/catalog-fallback";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const COLLECTION = "products";
 const DEFAULT_PAGE_SIZE = 20;
+const QUERY_TIMEOUT_MS = 2000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number = QUERY_TIMEOUT_MS): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error("Firestore request timed out")), ms)
+    ),
+  ]);
+}
+
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -57,36 +69,42 @@ function buildSortConstraint(sort: ProductSortOption): QueryConstraint[] {
  * Returns  if no matching document is found.
  */
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  try {
-    const q = query(
-      collection(db, COLLECTION),
-      where("slug", "==", slug),
-      where("status", "==", "active"),
-      limit(1)
-    );
-    const snap = await getDocs(q);
-    if (snap.empty) return null;
-    return fromSnap(snap.docs[0]!);
-  } catch (error) {
-    console.error("[products/getProductBySlug]", error);
-    return null;
+  if (isFirebaseConfigured()) {
+    try {
+      const q = query(
+        collection(db, COLLECTION),
+        where("slug", "==", slug),
+        where("status", "==", "active"),
+        limit(1)
+      );
+      const snap = await withTimeout(getDocs(q));
+      if (!snap.empty) {
+        return fromSnap(snap.docs[0]!);
+      }
+    } catch (error) {
+      console.warn("[products/getProductBySlug] Firestore query deferred or fell back to catalog:", error);
+    }
   }
+  return FALLBACK_PRODUCTS.find((p) => p.slug === slug) ?? null;
 }
 
 /**
  * Fetches a single product by its Firestore document ID.
- * Returns  if no matching document is found.
+ * Returns null if no matching document is found.
  */
 export async function getProductById(id: string): Promise<Product | null> {
-  try {
-    const ref = doc(db, COLLECTION, id);
-    const snap = await getDoc(ref);
-    if (!snap.exists()) return null;
-    return { id: snap.id, ...snap.data() } as Product;
-  } catch (error) {
-    console.error("[products/getProductById]", error);
-    return null;
+  if (isFirebaseConfigured()) {
+    try {
+      const ref = doc(db, COLLECTION, id);
+      const snap = await withTimeout(getDoc(ref));
+      if (snap.exists()) {
+        return { id: snap.id, ...snap.data() } as Product;
+      }
+    } catch (error) {
+      console.warn("[products/getProductById] Firestore query deferred or fell back to catalog:", error);
+    }
   }
+  return FALLBACK_PRODUCTS.find((p) => p.id === id) ?? null;
 }
 
 // ─── Paginated Product Listing ────────────────────────────────────────────────
@@ -189,6 +207,27 @@ export async function getProducts(
     const hasMore = docs.length > pageSize;
     const pageDocss = hasMore ? docs.slice(0, pageSize) : docs;
 
+    if (pageDocss.length === 0) {
+      let filtered = [...FALLBACK_PRODUCTS];
+      if (filter?.categoryId) {
+        filtered = filtered.filter((p) => p.categoryId === filter.categoryId);
+      }
+      if (filter?.gender) {
+        filtered = filtered.filter((p) => p.gender === filter.gender);
+      }
+      if (filter?.material) {
+        filtered = filtered.filter((p) => p.material.primaryMetal === filter.material);
+      }
+      if (filter?.collectionId) {
+        filtered = filtered.filter((p) => p.collectionIds?.includes(filter.collectionId!));
+      }
+      return {
+        products: filtered.slice(0, pageSize),
+        lastDoc: null,
+        hasMore: false,
+      };
+    }
+
     return {
       products: pageDocss.map(fromSnap),
       lastDoc: pageDocss.length > 0 ? pageDocss[pageDocss.length - 1]! : null,
@@ -196,7 +235,20 @@ export async function getProducts(
     };
   } catch (error) {
     console.error("[products/getProducts]", error);
-    return { products: [], lastDoc: null, hasMore: false };
+    let filtered = [...FALLBACK_PRODUCTS];
+    if (filter?.categoryId) {
+      filtered = filtered.filter((p) => p.categoryId === filter.categoryId);
+    }
+    if (filter?.gender) {
+      filtered = filtered.filter((p) => p.gender === filter.gender);
+    }
+    if (filter?.material) {
+      filtered = filtered.filter((p) => p.material.primaryMetal === filter.material);
+    }
+    if (filter?.collectionId) {
+      filtered = filtered.filter((p) => p.collectionIds?.includes(filter.collectionId!));
+    }
+    return { products: filtered.slice(0, pageSize), lastDoc: null, hasMore: false };
   }
 }
 
@@ -217,15 +269,17 @@ export async function getFeaturedProducts(
       limit(limitCount)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(fromSnap);
+    if (!snap.empty) {
+      return snap.docs.map(fromSnap);
+    }
   } catch (error) {
     console.error("[products/getFeaturedProducts]", error);
-    return [];
   }
+  return FALLBACK_PRODUCTS.filter((p) => p.featured).slice(0, limitCount);
 }
 
 /**
- * Returns up to  new-arrival products, ordered newest first.
+ * Returns up to limitCount new-arrival products, ordered newest first.
  */
 export async function getNewArrivals(
   limitCount: number = 12
@@ -239,15 +293,17 @@ export async function getNewArrivals(
       limit(limitCount)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(fromSnap);
+    if (!snap.empty) {
+      return snap.docs.map(fromSnap);
+    }
   } catch (error) {
     console.error("[products/getNewArrivals]", error);
-    return [];
   }
+  return FALLBACK_PRODUCTS.filter((p) => p.newArrival).slice(0, limitCount);
 }
 
 /**
- * Returns up to  bestselling products.
+ * Returns up to limitCount bestselling products.
  */
 export async function getBestsellers(
   limitCount: number = 12
@@ -261,11 +317,13 @@ export async function getBestsellers(
       limit(limitCount)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(fromSnap);
+    if (!snap.empty) {
+      return snap.docs.map(fromSnap);
+    }
   } catch (error) {
     console.error("[products/getBestsellers]", error);
-    return [];
   }
+  return FALLBACK_PRODUCTS.filter((p) => p.bestseller).slice(0, limitCount);
 }
 
 // ─── Collection & Related Products ────────────────────────────────────────────
@@ -284,11 +342,13 @@ export async function getProductsByCollection(
       orderBy("createdAt", "desc")
     );
     const snap = await getDocs(q);
-    return snap.docs.map(fromSnap);
+    if (!snap.empty) {
+      return snap.docs.map(fromSnap);
+    }
   } catch (error) {
     console.error("[products/getProductsByCollection]", error);
-    return [];
   }
+  return FALLBACK_PRODUCTS.filter((p) => p.collectionIds?.includes(collectionId));
 }
 
 /**
@@ -313,14 +373,16 @@ export async function getRelatedProducts(
       limit(limitCount + 1) // +1 to account for filtering out source product
     );
     const snap = await getDocs(q);
-    return snap.docs
-      .map(fromSnap)
-      .filter((p) => p.id !== product.id)
-      .slice(0, limitCount);
+    if (!snap.empty) {
+      return snap.docs
+        .map(fromSnap)
+        .filter((p) => p.id !== product.id)
+        .slice(0, limitCount);
+    }
   } catch (error) {
     console.error("[products/getRelatedProducts]", error);
-    return [];
   }
+  return FALLBACK_PRODUCTS.filter((p) => p.id !== product.id).slice(0, limitCount);
 }
 
 // ─── Search ───────────────────────────────────────────────────────────────────
@@ -480,11 +542,13 @@ export async function getSearchableProducts(
       limit(limitCount)
     );
     const snap = await getDocs(q);
-    return snap.docs.map(fromSnap);
+    if (!snap.empty) {
+      return snap.docs.map(fromSnap);
+    }
   } catch (error) {
     console.error("[products/getSearchableProducts]", error);
-    return [];
   }
+  return FALLBACK_PRODUCTS.slice(0, limitCount);
 }
 
 /**

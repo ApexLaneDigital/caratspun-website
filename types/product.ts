@@ -1,4 +1,4 @@
-// GoldenCraft - Product Types
+// Carat Spun - Product Types
 
 export type GoldPurity = "14K" | "18K" | "22K" | "24K";
 export type MetalColor = "yellow" | "white" | "rose";

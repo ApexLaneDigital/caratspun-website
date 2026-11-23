@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Search, Plus, Filter, MoreVertical, Edit, Trash2 } from 'lucide-react';
 import Link from 'next/link';
+import { CloudinaryImageUploader } from '@/components/admin/CloudinaryImageUploader';
 
 // Mock product list
 const MOCK_PRODUCTS = [
@@ -26,6 +27,8 @@ export default function AdminProductsPage() {
           <Plus size={16} /> Add Product
         </button>
       </div>
+
+      <CloudinaryImageUploader />
 
       <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
         {/* Toolbar */}

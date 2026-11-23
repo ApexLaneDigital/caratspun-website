@@ -1,4 +1,4 @@
-// GoldenCraft — ProductCardSkeleton
+// Caratspun — ProductCardSkeleton
 // Animated skeleton that mirrors ProductCard dimensions exactly.
 
 export function ProductCardSkeleton() {
