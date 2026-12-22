@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 
 const messages = [
   'Complimentary Shipping on Orders Above ₹50,000',
-  'Easy Exchange · Certified Jewellery · Expert Assistance',
+  'Easy Customization · Certified Jewellery · Expert Assistance',
   'Book a Private Consultation at Your Nearest Store',
   'New Arrival — The Signature Collection Is Now Live',
 ];
@@ -17,12 +17,21 @@ export function AnnouncementBar() {
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
-    if (pathname === '/') return;
+    const visible = pathname !== '/' && isVisible;
+    document.documentElement.style.setProperty('--announcement-height', visible ? '36px' : '0px');
+
+    return () => {
+      document.documentElement.style.setProperty('--announcement-height', '0px');
+    };
+  }, [pathname, isVisible]);
+
+  useEffect(() => {
+    if (pathname === '/' || !isVisible) return;
     const timer = setInterval(() => {
       setIndex((i) => (i + 1) % messages.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [pathname]);
+  }, [pathname, isVisible]);
 
   if (!isVisible || pathname === '/') return null;
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Search, Filter, MoreVertical, Eye, RefreshCw } from 'lucide-react';
 import { getAllOrders } from '@/lib/orders/queries';
 import type { Order } from '@/types/order';
@@ -27,6 +28,7 @@ export default function AdminOrdersPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [orders, setOrders] = useState<DisplayOrder[]>(SEED_ORDERS);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -96,7 +98,7 @@ export default function AdminOrdersPage() {
               className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
             />
           </div>
-          <button className="flex items-center gap-2 text-sm text-gray-600 px-3 py-2 border border-gray-300 rounded-md bg-white hover:bg-gray-50 w-full sm:w-auto justify-center">
+          <button onClick={() => setSearchTerm('')} className="flex items-center gap-2 text-sm text-gray-600 px-3 py-2 border border-gray-300 rounded-md bg-white hover:bg-gray-50 w-full sm:w-auto justify-center">
             <Filter size={16} /> Filters
           </button>
         </div>
@@ -136,10 +138,10 @@ export default function AdminOrdersPage() {
                   <td className="px-6 py-4 text-gray-900 font-medium">₹{order.total.toLocaleString('en-IN')}</td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2 text-gray-400">
-                      <button className="p-1 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors" aria-label="View Details">
+                      <button onClick={() => router.push(`/account/orders?order=${encodeURIComponent(order.orderNumber)}`)} className="p-1 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors" aria-label={`View ${order.orderNumber} details`}>
                         <Eye size={16} />
                       </button>
-                      <button className="p-1 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" aria-label="More">
+                      <button onClick={() => setSearchTerm(order.orderNumber)} className="p-1 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" aria-label={`Search for ${order.orderNumber}`}>
                         <MoreVertical size={16} />
                       </button>
                     </div>

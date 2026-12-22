@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { Instagram, Facebook, Youtube } from 'lucide-react';
 
 const footerLinks = {
@@ -58,6 +59,16 @@ const footerLinks = {
 };
 
 export function Footer() {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!event.currentTarget.checkValidity()) return;
+    setSubscribed(true);
+    setEmail('');
+  };
+
   return (
     <footer
       className="border-t border-[var(--gc-border)]"
@@ -83,8 +94,8 @@ export function Footer() {
               </h3>
             </div>
             <form
-              className="flex gap-2 w-full md:w-auto min-w-[340px]"
-              onSubmit={(e) => e.preventDefault()}
+              className="flex w-full min-w-0 flex-col gap-2 sm:flex-row md:w-auto md:min-w-[340px]"
+              onSubmit={handleSubscribe}
               aria-label="Newsletter subscription"
             >
               <label htmlFor="footer-email" className="sr-only">
@@ -94,16 +105,19 @@ export function Footer() {
                 id="footer-email"
                 type="email"
                 placeholder="Your email address"
-                className="flex-1 px-4 py-3 text-sm bg-white/5 border border-white/10 text-white placeholder-white/40 outline-none focus:border-[#B8975A] transition-colors rounded-sm"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="min-w-0 flex-1 px-4 py-3 text-sm bg-white/5 border border-white/10 text-white placeholder-white/40 outline-none focus:border-[#B8975A] transition-colors rounded-sm"
                 required
               />
               <button
                 type="submit"
-                className="btn-garnet py-3 px-6 text-[0.6875rem]"
+                className="btn-garnet min-h-11 py-3 px-6 text-[0.6875rem]"
               >
-                Subscribe
+                {subscribed ? 'Subscribed' : 'Subscribe'}
               </button>
             </form>
+            {subscribed && <p className="text-xs text-[#B8975A]" role="status">Thank you — you’re on the list.</p>}
           </div>
         </div>
       </div>

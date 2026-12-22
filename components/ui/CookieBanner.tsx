@@ -3,8 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
+import {
+  ANALYTICS_CONSENT_KEY,
+  notifyAnalyticsConsentChanged,
+} from '@/lib/firebase/analytics';
 
-const CONSENT_KEY = 'gc_cookie_consent';
+const CONSENT_KEY = ANALYTICS_CONSENT_KEY;
 
 export function CookieBanner() {
   const [isVisible, setIsVisible] = useState(false);
@@ -27,6 +31,7 @@ export function CookieBanner() {
     } catch {
       // Ignore
     }
+    notifyAnalyticsConsentChanged();
     setIsVisible(false);
   };
 
@@ -36,6 +41,7 @@ export function CookieBanner() {
     } catch {
       // Ignore
     }
+    notifyAnalyticsConsentChanged();
     setIsVisible(false);
   };
 
@@ -49,7 +55,7 @@ export function CookieBanner() {
     >
       <div className="max-w-7xl mx-auto px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 text-sm">
         <p className="leading-relaxed text-center sm:text-left flex-1 text-xs sm:text-sm">
-          We use cookies to enhance your experience and analyse site traffic. By continuing to use Caratspun, you accept our use of cookies.{' '}
+          We use cookies to enhance your experience and analyse site traffic. With your consent, Google Analytics helps us understand site traffic.{' '}
           <Link
             href="/privacy-policy"
             className="underline underline-offset-2 text-[#90CAF9] hover:text-white transition-colors ml-1 font-medium"

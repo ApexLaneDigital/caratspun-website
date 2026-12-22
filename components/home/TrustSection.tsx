@@ -27,12 +27,12 @@ const trustItems = [
   {
     icon: MessageCircle,
     title: 'Personal Guidance',
-    body: 'Our AI Concierge and human jewellery experts are here to help — whether you know exactly what you want or not.',
+    body: 'Our jewellery experts are here to help — whether you know exactly what you want or not.',
   },
   {
     icon: RefreshCw,
-    title: 'Easy Exchange',
-    body: 'Bring your existing gold. Upgrade your collection. Caratspun makes jewellery exchange transparent and fair.',
+    title: 'Easy Customization',
+    body: 'Make your piece uniquely yours. Caratspun makes jewellery customization transparent and personal.',
   },
 ];
 

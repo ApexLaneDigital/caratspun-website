@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CalendarDays, Plus, Edit3, Eye } from 'lucide-react';
 
 const mockEvents = [
@@ -11,6 +12,7 @@ const mockEvents = [
 
 export default function AdminEventsPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const router = useRouter();
 
   const filteredEvents = mockEvents.filter((event) =>
     [event.title, event.status, event.date, event.channel].join(' ').toLowerCase().includes(searchTerm.toLowerCase())
@@ -28,7 +30,7 @@ export default function AdminEventsPage() {
             Publish launches, showcases, store activations, and the latest brand notices here.
           </p>
         </div>
-        <button className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2.5 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2">
+        <button onClick={() => router.push('/admin/events/new')} className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2.5 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2">
           <Plus size={16} /> Create Event
         </button>
       </div>
@@ -61,10 +63,10 @@ export default function AdminEventsPage() {
                 <p className="text-sm text-gray-500 mt-1">{event.date}</p>
               </div>
               <div className="flex items-center gap-2">
-                <button className="p-2 rounded-md border border-gray-200 hover:bg-gray-50 text-gray-600">
+                <button onClick={() => router.push('/events')} aria-label={`View ${event.title}`} className="p-2 rounded-md border border-gray-200 hover:bg-gray-50 text-gray-600">
                   <Eye size={16} />
                 </button>
-                <button className="p-2 rounded-md border border-gray-200 hover:bg-gray-50 text-gray-600">
+                <button onClick={() => router.push(`/admin/events?edit=${encodeURIComponent(event.title)}`)} aria-label={`Edit ${event.title}`} className="p-2 rounded-md border border-gray-200 hover:bg-gray-50 text-gray-600">
                   <Edit3 size={16} />
                 </button>
               </div>

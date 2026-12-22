@@ -47,7 +47,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
   }
 
   return (
-    <div className="min-h-[80vh] py-16 lg:py-24" style={{ backgroundColor: 'var(--gc-background)' }}>
+    <div className="min-h-[80vh] py-10 lg:py-14" style={{ backgroundColor: 'var(--gc-background)' }}>
       <div className="gc-container max-w-[1200px]">
         
         {/* Mobile breadcrumb navigation & logout */}

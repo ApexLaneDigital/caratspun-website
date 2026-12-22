@@ -7,7 +7,7 @@
   "background_color": "#240101",
   "theme_color": "#5C0B0C",
   "icons": [
-    { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png" },
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    { "src": "https://res.cloudinary.com/pwpraklu/image/upload/v1795438004/logo_full_new.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "https://res.cloudinary.com/pwpraklu/image/upload/v1795438004/logo_full_new.png", "sizes": "180x180", "type": "image/png" }
   ]
 }

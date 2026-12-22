@@ -1,5 +1,4 @@
-import type { Metadata } from 'next';
-// @ts-expect-error Next.js processes global CSS imports at build time.
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { CartProvider } from '@/components/providers/CartProvider';
 import { AuthProvider } from '@/components/providers/AuthProvider';
@@ -7,8 +6,8 @@ import { WishlistProvider } from '@/components/providers/WishlistProvider';
 import { ToastProvider } from '@/components/providers/ToastProvider';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { AnalyticsProvider } from '@/components/providers/AnalyticsProvider';
-import { LaunchingSoonRedirect } from '@/components/LaunchingSoonRedirect';
 import { LaunchingSoonConnect } from '@/components/LaunchingSoonConnect';
+import { CookieBanner } from '@/components/ui/CookieBanner';
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
 
@@ -70,11 +69,18 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: '/favicon.ico',
-    shortcut: '/favicon-16x16.png',
-    apple: '/apple-touch-icon.png',
+    icon: 'https://res.cloudinary.com/pwpraklu/image/upload/v1795438004/logo_full_new.png',
+    shortcut: 'https://res.cloudinary.com/pwpraklu/image/upload/v1795438004/logo_full_new.png',
+    apple: 'https://res.cloudinary.com/pwpraklu/image/upload/v1795438004/logo_full_new.png',
   },
   manifest: '/site.webmanifest',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#0A111A',
 };
 
 export default function RootLayout({
@@ -100,9 +106,9 @@ export default function RootLayout({
               <WishlistProvider>
                 <CartProvider>
                   <AnalyticsProvider>
-                    <LaunchingSoonRedirect />
                     <LaunchingSoonConnect />
                     {children}
+                    <CookieBanner />
                   </AnalyticsProvider>
                 </CartProvider>
               </WishlistProvider>

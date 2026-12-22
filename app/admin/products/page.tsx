@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Search, Plus, Filter, MoreVertical, Edit, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { CloudinaryImageUploader } from '@/components/admin/CloudinaryImageUploader';
@@ -15,6 +16,11 @@ const MOCK_PRODUCTS = [
 
 export default function AdminProductsPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const router = useRouter();
+  const [products, setProducts] = useState(MOCK_PRODUCTS);
+  const visibleProducts = products.filter((product) =>
+    [product.name, product.category, product.status].join(' ').toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="animate-in fade-in">
@@ -23,7 +29,7 @@ export default function AdminProductsPage() {
           <h1 className="text-2xl font-semibold text-gray-900 mb-1">Products</h1>
           <p className="text-sm text-gray-500">Manage your catalogue, pricing, and inventory.</p>
         </div>
-        <button className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2.5 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2">
+        <button onClick={() => router.push('/admin/products/new')} className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2.5 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2">
           <Plus size={16} /> Add Product
         </button>
       </div>
@@ -43,7 +49,7 @@ export default function AdminProductsPage() {
               className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
             />
           </div>
-          <button className="flex items-center gap-2 text-sm text-gray-600 px-3 py-2 border border-gray-300 rounded-md bg-white hover:bg-gray-50 w-full sm:w-auto justify-center">
+          <button onClick={() => setSearchTerm('')} className="flex items-center gap-2 text-sm text-gray-600 px-3 py-2 border border-gray-300 rounded-md bg-white hover:bg-gray-50 w-full sm:w-auto justify-center">
             <Filter size={16} /> Filters
           </button>
         </div>
@@ -62,7 +68,7 @@ export default function AdminProductsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {MOCK_PRODUCTS.map((product) => (
+              {visibleProducts.map((product) => (
                 <tr key={product.id} className="hover:bg-gray-50/50 transition-colors">
                   <td className="px-6 py-4">
                     <Link href={`/product/${product.slug}`} className="font-medium text-gray-900 hover:underline">
@@ -87,13 +93,13 @@ export default function AdminProductsPage() {
                   <td className="px-6 py-4 text-gray-900 font-medium">₹{product.price.toLocaleString('en-IN')}</td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2 text-gray-400">
-                      <button className="p-1 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" aria-label="Edit">
+                      <button onClick={() => router.push(`/product/${product.slug}`)} className="p-1 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" aria-label={`View ${product.name}`}>
                         <Edit size={16} />
                       </button>
-                      <button className="p-1 hover:text-red-600 hover:bg-red-50 rounded transition-colors" aria-label="Delete">
+                      <button onClick={() => setProducts((current) => current.filter((item) => item.id !== product.id))} className="p-1 hover:text-red-600 hover:bg-red-50 rounded transition-colors" aria-label={`Delete ${product.name}`}>
                         <Trash2 size={16} />
                       </button>
-                      <button className="p-1 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" aria-label="More">
+                      <button onClick={() => setSearchTerm(product.name)} className="p-1 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors" aria-label={`Search for ${product.name}`}>
                         <MoreVertical size={16} />
                       </button>
                     </div>
@@ -105,7 +111,7 @@ export default function AdminProductsPage() {
         </div>
 
         <div className="p-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between text-sm text-gray-500">
-          <span>Showing {MOCK_PRODUCTS.length} products</span>
+          <span>Showing {visibleProducts.length} products</span>
           <div className="flex gap-2">
             <button className="px-3 py-1 border border-gray-300 rounded bg-white hover:bg-gray-50 disabled:opacity-50" disabled>Previous</button>
             <button className="px-3 py-1 border border-gray-300 rounded bg-white hover:bg-gray-50 disabled:opacity-50" disabled>Next</button>

@@ -47,7 +47,8 @@ export function CartDrawer() {
 
           {/* Drawer */}
           <motion.div
-            className="fixed top-0 right-0 bottom-0 z-[500] w-full max-w-[420px] flex flex-col shadow-2xl bg-white/94 backdrop-blur-xl border-l border-[#90CAF9]/40"
+            className="fixed inset-y-0 right-0 z-[500] w-full max-w-[420px] flex flex-col overscroll-contain shadow-2xl bg-white/94 backdrop-blur-xl border-l border-[#90CAF9]/40"
+            style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}

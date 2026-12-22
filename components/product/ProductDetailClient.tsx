@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Heart,
@@ -17,6 +18,7 @@ import {
   ChevronDown,
   Star,
   ZoomIn,
+  ArrowRight,
 } from 'lucide-react';
 import type { Product } from '@/types';
 import { formatPrice } from '@/lib/utils';
@@ -58,6 +60,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [wishlisted, setWishlisted] = useState(false);
   const [addedToBag, setAddedToBag] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>('story');
+  const router = useRouter();
   const { addItem } = useCart();
   const productImages = getProductImages(product);
 
@@ -75,6 +78,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     addItem(product, selectedSize ?? undefined);
     setAddedToBag(true);
     setTimeout(() => setAddedToBag(false), 2500);
+  };
+
+  const handleBuyNow = () => {
+    if (product.sizes && product.sizes.length > 0 && !selectedSize) return;
+    addItem(product, selectedSize ?? undefined);
+    router.push('/checkout');
   };
 
   return (
@@ -276,7 +285,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </div>
             )}
 
-            {/* Add to bag + Wishlist */}
+            {/* Add to bag + Buy now + Wishlist */}
             <div className="flex gap-3 mb-6">
               <motion.button
                 onClick={handleAddToBag}
@@ -296,6 +305,20 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               </motion.button>
 
               <button
+                onClick={handleBuyNow}
+                disabled={!!(product.sizes && product.sizes.length > 0 && !selectedSize)}
+                className={`flex-1 flex items-center justify-center gap-2 py-4 text-xs font-[500] tracking-[0.14em] uppercase border transition-all duration-300 ${
+                  product.sizes && product.sizes.length > 0 && !selectedSize
+                    ? 'bg-[var(--gc-border)] text-[var(--gc-text-muted)] border-[var(--gc-border)] cursor-not-allowed'
+                    : 'border-gc-garnet text-gc-garnet hover:bg-gc-garnet hover:text-white'
+                }`}
+                aria-label="Buy now"
+              >
+                Buy Now
+                <ArrowRight size={16} strokeWidth={1.5} />
+              </button>
+
+              <button
                 onClick={() => setWishlisted(!wishlisted)}
                 className={`w-14 h-14 border rounded-sm flex items-center justify-center transition-all ${
                   wishlisted
@@ -313,8 +336,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             <div className="grid grid-cols-2 gap-3 mb-8 p-4 gc-callout-ivory border rounded-sm">
               {[
                 { icon: Shield, label: 'Certified Authenticity' },
-                { icon: Award, label: 'Hallmarked Jewellery' },
-                { icon: RefreshCw, label: 'Easy Exchange' },
+                { icon: Award, label: 'Hand Made' },
+                { icon: RefreshCw, label: 'Easy Customization' },
                 { icon: Truck, label: 'Free Shipping ₹50K+' },
               ].map(({ icon: Icon, label }) => (
                 <div key={label} className="flex items-center gap-2">
@@ -394,7 +417,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     <div className="space-y-3 text-sm text-[var(--gc-text-muted)] leading-relaxed">
                       <p><span className="font-[500] text-[var(--gc-text)]">Free shipping</span> on orders above ₹50,000. Standard orders: 3–5 business days.</p>
                       <p>All jewellery is insured during transit and delivered in Caratspun signature packaging.</p>
-                      <p><span className="font-[500] text-[var(--gc-text)]">Easy Exchange</span> — bring your piece to any store within 30 days for exchange or store credit.</p>
+                      <p><span className="font-[500] text-[var(--gc-text)]">Easy Customization</span> — make your piece uniquely yours with support from our jewellery experts.</p>
                       <p>Custom and personalised pieces cannot be returned but may be exchanged under our standard policy.</p>
                     </div>
                   ),

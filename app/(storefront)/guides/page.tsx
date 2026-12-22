@@ -78,7 +78,7 @@ const guides = [
 const faqs = [
   {
     q: 'What does hallmarking mean, and why does it matter?',
-    a: 'Hallmarking is the official certification of metal purity carried out by a government-approved assaying and hallmarking centre. In India, the Bureau of Indian Standards (BIS) oversees gold hallmarking. A hallmark on a piece of jewellery guarantees that the metal meets the stated purity — for example, 22K gold (91.6% pure gold). Always insist on BIS hallmarked jewellery.',
+    a: 'Hallmarking is the official certification of metal purity carried out by a government-approved assaying and hallmarking centre. In India, the Bureau of Indian Standards (BIS) oversees gold hallmarking. A hallmark on a piece of jewellery guarantees that the metal meets the stated purity — for example, 22K gold (91.6% pure gold). Choose beautifully hand made jewellery with confidence.',
   },
   {
     q: 'What is the difference between 18K and 22K gold jewellery?',

@@ -226,11 +226,12 @@
    ============================================================ */
 @layer components {
 
-  /* ---- Universal button interaction ---- */
-  button:not(:disabled):is(:hover, :focus-visible, :active) {
-    background-color: #0D47A1 !important;
-    border-color: #0D47A1 !important;
-    color: #F8F4EC !important;
+  /* ---- Accessible button focus ----
+     Keep each control's own hover/active colors intact. A previous global
+     background override made every option blue and hid its label. */
+  button:not(:disabled):focus-visible {
+    outline: 2px solid var(--gc-azure);
+    outline-offset: 2px;
   }
 
   /* ---- Typography Utilities ---- */
@@ -884,6 +885,20 @@
     color: #fffdf5 !important;
   }
 
+  /* Keep legacy non-home headers readable when they don't use the shared design. */
+  .gc-header:not(.gc-header-home):not(.gc-header-unified) .gc-header-logo,
+  .gc-header:not(.gc-header-home):not(.gc-header-unified) .gc-header-logo-sub,
+  .gc-header:not(.gc-header-home):not(.gc-header-unified) .gc-nav-link,
+  .gc-header:not(.gc-header-home):not(.gc-header-unified) .gc-header-icon {
+    color: #0b2a52 !important;
+  }
+
+  .gc-header:not(.gc-header-home):not(.gc-header-unified) .gc-nav-link:hover,
+  .gc-header:not(.gc-header-home):not(.gc-header-unified) .gc-nav-link[aria-expanded='true'],
+  .gc-header:not(.gc-header-home):not(.gc-header-unified) .gc-header-icon:hover {
+    color: #163d70 !important;
+  }
+
   .gc-home-header-nav {
     position: relative;
     height: 66px;
@@ -939,6 +954,60 @@
   .gc-header-scrolled .gc-nav-link[aria-expanded='true'],
   .gc-header-scrolled .gc-header-icon:hover {
     color: #163D70 !important;
+  }
+
+  .gc-header-unified,
+  .gc-header-unified.gc-header-scrolled {
+    background: #fbfaf6;
+    border-bottom: 1px solid #e7e2d8;
+    box-shadow: 0 1px 8px rgba(35, 46, 63, 0.05);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .gc-header.gc-header-unified .gc-header-logo,
+  .gc-header.gc-header-unified .gc-header-icon,
+  .gc-header.gc-header-unified .gc-home-menu-button,
+  .gc-header.gc-header-unified .gc-header-store-link {
+    color: #1d3557 !important;
+  }
+
+  .gc-header.gc-header-unified .gc-header-store-link {
+    border-color: #d8d2c5 !important;
+  }
+
+  .gc-header.gc-header-unified .gc-header-icon:hover {
+    color: #1261ad !important;
+  }
+
+  .gc-header.gc-header-unified .gc-header-store-link:hover {
+    background: #f0eee8;
+  }
+
+  .gc-header.gc-header-unified .gc-home-menu-button {
+    display: none;
+  }
+
+  .gc-header.gc-header-unified .gc-nav-link {
+    color: #263b58 !important;
+  }
+
+  .gc-header.gc-header-unified .gc-nav-link:hover,
+  .gc-header.gc-header-unified .gc-nav-link[aria-expanded='true'] {
+    color: #1261ad !important;
+  }
+
+  .gc-header.gc-header-home .gc-nav-link {
+    color: #fffdf5 !important;
+  }
+
+  .gc-header.gc-header-home .gc-nav-link:hover,
+  .gc-header.gc-header-home .gc-nav-link[aria-expanded='true'] {
+    color: #f7c589 !important;
+  }
+
+  .gc-header.gc-header-home .gc-header-brand-link {
+    flex: 0 0 auto;
   }
 
   .home-page a[class*="btn-"],
@@ -1120,7 +1189,7 @@
   /* ---- Mega menu with Glassmorphism ---- */
   .mega-menu {
     position: fixed;
-    top: var(--header-height, 72px);
+    top: calc(var(--announcement-height, 0px) + var(--header-height, 66px));
     left: 0;
     right: 0;
     background: rgba(255, 255, 255, 0.88);
@@ -1309,5 +1378,138 @@
   .home-page .quick-discovery-section [role="list"] {
     column-gap: 4px;
     row-gap: 24px;
+  }
+}
+
+/* iOS and iPad hardening */
+html {
+  min-height: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 0;
+  min-height: 100%;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+main,
+section,
+article,
+footer,
+header {
+  min-width: 0;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+@media (max-width: 1023px) {
+  /* Keep controls comfortable for touch on iPhone and iPad. */
+  .gc-header a,
+  .gc-header button {
+    min-height: 44px;
+  }
+
+  .gc-header .gc-container {
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  body {
+    /* Fixed backgrounds are expensive and visibly jump during iOS toolbar resize. */
+    background-attachment: scroll;
+  }
+
+  .gc-header {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .gc-header .gc-container,
+  .gc-container {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+
+  /* Prevent Safari from zooming focused form controls. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .overflow-y-auto,
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 1023px) {
+  .gc-header-brand-link {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .gc-header.gc-header-unified .gc-home-menu-button {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 1024px) {
+  .gc-header.gc-header-home .gc-home-menu-button {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Avoid narrow-screen overflow from long legal text and utility rows. */
+  .gc-container {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+
+  .gc-home-header-nav {
+    height: 60px;
+  }
+
+  .gc-header-unified .gc-home-header-nav {
+    height: 66px;
+  }
+
+  .gc-home-header-logo-centered .gc-header-logo {
+    max-width: 46vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .gc-header .gc-home-search {
+    padding: 8px 4px;
+  }
+
+  .gc-header.gc-header-unified .gc-home-menu-button {
+    display: inline-flex;
+  }
+
+  footer[role='contentinfo'] .gc-container {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
   }
 }

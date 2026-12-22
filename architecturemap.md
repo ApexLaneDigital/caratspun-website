@@ -1,6 +1,6 @@
 # Carat Spun (Carat Spun) — System Architecture Map & Codebase Audit
 
-**Target Deployment URL:** [https://goldencraft-b89ac.web.app/](https://goldencraft-b89ac.web.app/)  
+**Target Deployment URL:** [https://caratspun-web.web.app/](https://caratspun-web.web.app/)  
 **Codebase:** Carat Spun Next.js Storefront & Admin (`caratspun`)  
 **Document Version:** 1.1.0  
 **Date:** October 2026  

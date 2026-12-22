@@ -52,7 +52,7 @@ export default async function ShopPage({
 
       {/* Editorial page header */}
       <section
-        className="relative pt-[120px] pb-16"
+        className="relative pt-8 sm:pt-10 pb-16"
         style={{ backgroundColor: 'var(--gc-background)' }}
         aria-labelledby="shop-heading"
       >

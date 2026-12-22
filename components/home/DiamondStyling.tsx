@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 
 const stylingSlides = [
@@ -17,7 +16,6 @@ const stylingSlides = [
 export function DiamondStyling() {
   const trackRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-  const firstDuplicateRef = useRef<HTMLAnchorElement | null>(null);
   const isPausedRef = useRef(false);
   const resumeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -30,13 +28,13 @@ export function DiamondStyling() {
     }, 4000);
   }, []);
 
-  const goToSlide = useCallback((index: number) => {
+  const goToSlide = useCallback((index: number, pause = true) => {
     const normalizedIndex = (index + stylingSlides.length) % stylingSlides.length;
     const track = trackRef.current;
     const slide = slideRefs.current[normalizedIndex];
     if (!track || !slide) return;
 
-    pauseAutoplay();
+    if (pause) pauseAutoplay();
     setActiveIndex(normalizedIndex);
     track.scrollTo({
       left: slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2,
@@ -48,58 +46,28 @@ export function DiamondStyling() {
     const track = trackRef.current;
     if (!track) return;
 
-    let animationFrame: number | null = null;
-    let previousTime = performance.now();
-    let isVisible = false;
-    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    const advance = (time: number) => {
-      animationFrame = null;
-      if (!isVisible || document.hidden || motionPreference.matches) return;
-
-      const elapsed = Math.min(time - previousTime, 32);
-      previousTime = time;
-      const firstSlide = slideRefs.current[0];
-      const firstDuplicate = firstDuplicateRef.current;
-      const loopWidth = firstSlide && firstDuplicate
-        ? firstDuplicate.offsetLeft - firstSlide.offsetLeft
-        : track.scrollWidth / 2;
-
-      if (!isPausedRef.current && loopWidth > 0) {
-        track.scrollLeft += (elapsed / 16.67) * 0.55;
-        if (track.scrollLeft >= loopWidth) track.scrollLeft -= loopWidth;
+    const motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let isVisible = typeof IntersectionObserver === 'undefined';
+    const intersectionObserver = typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver((entries) => {
+        isVisible = entries[0]?.isIntersecting ?? false;
+      });
+    intersectionObserver?.observe(track);
+    const interval = window.setInterval(() => {
+      if (isVisible && !document.hidden && !motionPreference?.matches && !isPausedRef.current) {
+        goToSlide(activeIndex + 1, false);
       }
+    }, 1500);
 
-      animationFrame = window.requestAnimationFrame(advance);
-    };
-
-    const stopAnimation = () => {
-      if (animationFrame === null) return;
-      window.cancelAnimationFrame(animationFrame);
-      animationFrame = null;
-    };
-    const syncVisibility = () => {
-      if (document.hidden || !isVisible || motionPreference.matches) {
-        stopAnimation();
-        return;
-      }
-      if (animationFrame === null) {
-        previousTime = performance.now();
-        animationFrame = window.requestAnimationFrame(advance);
-      }
-    };
-    const intersectionObserver = new IntersectionObserver((entries) => {
-      isVisible = entries[0]?.isIntersecting ?? false;
-      syncVisibility();
-    });
-    intersectionObserver.observe(track);
-    document.addEventListener('visibilitychange', syncVisibility);
     return () => {
-      stopAnimation();
-      intersectionObserver.disconnect();
-      document.removeEventListener('visibilitychange', syncVisibility);
-      if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
+      window.clearInterval(interval);
+      intersectionObserver?.disconnect();
     };
+  }, [activeIndex, goToSlide]);
+
+  useEffect(() => () => {
+    if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
   }, []);
 
   const updateActiveSlide = () => {
@@ -144,13 +112,6 @@ export function DiamondStyling() {
           onScroll={updateActiveSlide}
           onPointerDown={pauseAutoplay}
           onWheel={pauseAutoplay}
-          onMouseEnter={() => {
-            isPausedRef.current = true;
-            if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
-          }}
-          onMouseLeave={(event) => {
-            if (!event.currentTarget.contains(document.activeElement)) isPausedRef.current = false;
-          }}
           onFocusCapture={() => {
             isPausedRef.current = true;
             if (resumeTimeoutRef.current) clearTimeout(resumeTimeoutRef.current);
@@ -160,62 +121,54 @@ export function DiamondStyling() {
               isPausedRef.current = false;
             }
           }}
-          className="relative left-1/2 flex w-screen -translate-x-1/2 gap-4 overflow-x-auto overscroll-x-contain px-[13vw] pb-4 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6 sm:px-[calc((100vw-340px)/2)] lg:gap-8 lg:px-[calc((100vw-360px)/2)]"
+          className="relative left-1/2 flex w-screen -translate-x-1/2 snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-[13vw] pb-4 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6 sm:px-[calc((100vw-340px)/2)] lg:gap-8 lg:px-[calc((100vw-360px)/2)]"
           role="region"
           aria-roledescription="carousel"
           aria-label="Diamond styling inspiration"
         >
-          {[...stylingSlides, ...stylingSlides].map((slide, index) => {
-            const originalIndex = index % stylingSlides.length;
-            const isDuplicate = index >= stylingSlides.length;
-
-            return (
-              <motion.article
-                key={`${slide.title}-${index}`}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.6, delay: originalIndex * 0.06 }}
-                className="w-[74vw] max-w-[360px] shrink-0 sm:w-[340px] lg:w-[360px]"
+          {stylingSlides.map((slide, index) => (
+            <article
+              key={slide.title}
+              className="w-[74vw] max-w-[360px] shrink-0 snap-center sm:w-[340px] lg:w-[360px]"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${stylingSlides.length}: ${slide.title}`}
+            >
+              <Link
+                ref={(element) => {
+                  slideRefs.current[index] = element;
+                }}
+                href={slide.href}
+                className="diamond-styling-card group relative block aspect-[0.68/1] overflow-hidden rounded-[26px] border border-[#B8975A]/45 bg-[#160d20] shadow-[0_18px_50px_rgba(26,17,12,0.18)]"
+                aria-label={`${slide.title}: ${slide.subtitle}`}
+                aria-current={activeIndex === index ? 'true' : undefined}
               >
-                <Link
-                  ref={(element) => {
-                    if (!isDuplicate) slideRefs.current[originalIndex] = element;
-                  if (isDuplicate && originalIndex === 0) firstDuplicateRef.current = element;
-                  }}
-                  href={slide.href}
-                  className="diamond-styling-card group relative block aspect-[0.68/1] overflow-hidden rounded-[26px] border border-[#B8975A]/45 bg-[#160d20] shadow-[0_18px_50px_rgba(26,17,12,0.18)]"
-                  aria-label={`${slide.title}: ${slide.subtitle}`}
-                  aria-current={activeIndex === originalIndex ? 'true' : undefined}
-                >
-                  <Image
-                    src={slide.image}
-                    alt={slide.alt}
-                    fill
-                    sizes="(max-width: 640px) 74vw, 360px"
-                    className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                  />
-                  <span className="absolute inset-0 bg-gradient-to-b from-[#151321]/45 via-transparent to-[#181220]/85" aria-hidden="true" />
-                  <span className="diamond-pearl-shine" aria-hidden="true" />
+                <Image
+                  src={slide.image}
+                  alt={slide.alt}
+                  fill
+                  sizes="(max-width: 640px) 74vw, 360px"
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+                <span className="absolute inset-0 bg-gradient-to-b from-[#151321]/45 via-transparent to-[#181220]/85" aria-hidden="true" />
+                <span className="diamond-pearl-shine" aria-hidden="true" />
 
-                  <span className="absolute inset-x-4 top-4 flex items-center gap-2 rounded-xl border border-white/20 bg-black/30 px-3 py-2 text-xs font-medium text-white backdrop-blur-md">
-                    <Sparkles size={14} className="shrink-0 text-[#f0d38e]" aria-hidden="true" />
-                    <span className="truncate">{slide.subtitle}</span>
-                  </span>
+                <span className="absolute inset-x-4 top-4 flex items-center gap-2 rounded-xl border border-white/20 bg-black/30 px-3 py-2 text-xs font-medium text-white backdrop-blur-md">
+                  <Sparkles size={14} className="shrink-0 text-[#f0d38e]" aria-hidden="true" />
+                  <span className="truncate">{slide.subtitle}</span>
+                </span>
 
-                  <span className="absolute inset-x-5 bottom-6 text-center text-white drop-shadow-lg">
-                    <span className="block font-display text-2xl sm:text-3xl">{slide.title}</span>
-                    <span className="mt-3 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.15em] text-[#f0d38e]">
-                      Discover the edit <ArrowRight size={14} aria-hidden="true" />
-                    </span>
+                <span className="absolute inset-x-5 bottom-6 text-center text-white drop-shadow-lg">
+                  <span className="block font-display text-2xl sm:text-3xl">{slide.title}</span>
+                  <span className="mt-3 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.15em] text-[#f0d38e]">
+                    Discover the edit <ArrowRight size={14} aria-hidden="true" />
                   </span>
-                </Link>
-              </motion.article>
-            );
-          })}
+                </span>
+              </Link>
+            </article>
+          ))}
         </div>
 
-        <div className="mt-3 flex items-center justify-center gap-5" aria-label="Carousel controls">
+        <div className="mt-3 flex items-center justify-center gap-2 sm:gap-5" aria-label="Carousel controls">
           <button
             type="button"
             onClick={() => goToSlide(activeIndex - 1)}
@@ -224,13 +177,13 @@ export function DiamondStyling() {
           >
             <ArrowLeft size={17} />
           </button>
-          <div className="flex items-center gap-2" role="group" aria-label="Choose a diamond styling photo">
+          <div className="flex items-center gap-1 sm:gap-2" role="group" aria-label="Choose a diamond styling photo">
             {stylingSlides.map((slide, index) => (
               <button
                 key={slide.title}
                 type="button"
                 onClick={() => goToSlide(index)}
-                className={`h-[3px] rounded-full transition-all ${activeIndex === index ? 'w-9 bg-[#B8975A]' : 'w-5 bg-[#B8975A]/35 hover:bg-[#B8975A]/70'}`}
+                className={`h-[3px] rounded-full transition-all ${activeIndex === index ? 'w-8 sm:w-9 bg-[#B8975A]' : 'w-3 sm:w-5 bg-[#B8975A]/35 hover:bg-[#B8975A]/70'}`}
                 aria-label={`Show photo ${index + 1}: ${slide.title}`}
                 aria-current={activeIndex === index ? 'true' : undefined}
               />

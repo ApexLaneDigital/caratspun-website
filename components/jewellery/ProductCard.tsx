@@ -133,6 +133,15 @@ export function ProductCard({ product, priority = false, className = '' }: Produ
           />
         )}
 
+        {/* Keep the product image itself navigable without covering the
+            wishlist, quick-view, or Add to Bag controls above it. */}
+        <Link
+          href={`/product/${product.slug}`}
+          className="absolute inset-0 z-[1]"
+          aria-label={`View ${product.name}`}
+          tabIndex={-1}
+        />
+
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-2 z-10">
           {product.newArrival && (

@@ -320,7 +320,7 @@ export default function TermsAndConditionsPage() {
                 <div className="p-4 rounded-md border border-[var(--gc-border)] bg-[var(--gc-surface)]">
                   <div className="flex items-center gap-2 mb-2">
                     <Award size={18} className="text-[#B8975A]" />
-                    <h3 className="text-sm font-semibold text-[var(--gc-text)]">BIS Hallmarked Gold</h3>
+                    <h3 className="text-sm font-semibold text-[var(--gc-text)]">Hand Made</h3>
                   </div>
                   <p className="text-xs text-[var(--gc-text-muted)] leading-relaxed">
                     Every gram of 14K, 18K, 22K, and 24K gold is officially assayed and stamped with the Bureau of Indian Standards (BIS) hallmark and unique 6-digit HUID code.

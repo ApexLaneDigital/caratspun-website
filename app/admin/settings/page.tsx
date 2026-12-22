@@ -7,6 +7,7 @@ export default function AdminSettingsPage() {
   const [storeOpen, setStoreOpen] = useState(true);
   const [eventEmails, setEventEmails] = useState(true);
   const [productAlerts, setProductAlerts] = useState(true);
+  const [saved, setSaved] = useState(false);
 
   return (
     <div className="space-y-8">
@@ -68,9 +69,10 @@ export default function AdminSettingsPage() {
               defaultValue="Stay tuned for new arrivals, event previews, and store announcements."
             />
           </div>
-          <button className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2.5 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2">
+          <button onClick={() => setSaved(true)} className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2.5 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2">
             <Save size={16} /> Save Settings
           </button>
+          {saved && <p className="text-xs text-green-700" role="status">Settings saved for this session.</p>}
           <div className="flex items-center gap-2 text-xs text-gray-500">
             <Bell size={14} />
             Changes here are currently local dashboard controls.

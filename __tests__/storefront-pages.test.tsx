@@ -177,7 +177,7 @@ describe('Terms & Conditions Page', () => {
     expect(text).toContain('Contact Information');
 
     // Verify required business and legal assurances
-    expect(text).toContain('BIS Hallmarked Gold');
+    expect(text).toContain('Hand Made');
     expect(text).toContain('GIA / IGI Certified Diamonds');
     expect(text).toContain('7-Day No-Questions-Asked Return Policy');
     expect(text).toContain('Mumbai, Maharashtra');

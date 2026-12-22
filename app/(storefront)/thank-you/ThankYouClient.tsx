@@ -216,7 +216,7 @@ export function ThankYouClient({ initialOrderId }: { initialOrderId?: string | n
           <div className="flex items-center gap-3.5 p-4 rounded-lg bg-[#222222]/40 border border-[#0D47A1]/50">
             <Award size={24} className="text-[#B8975A] shrink-0" strokeWidth={1.5} />
             <div>
-              <p className="text-xs font-medium text-[#FFFFFF]">BIS 916 Hallmarked</p>
+              <p className="text-xs font-medium text-[#FFFFFF]">Hand Made</p>
               <p className="text-[0.6875rem] text-[#D8C49A]/70">Government certified pure gold</p>
             </div>
           </div>

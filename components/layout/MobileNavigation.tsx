@@ -53,7 +53,8 @@ export function MobileNavigation({ onClose, navItems }: MobileNavigationProps) {
 
       {/* Drawer with Frosted Glassmorphism */}
       <motion.div
-        className="fixed top-0 right-0 bottom-0 z-[400] w-full max-w-[340px] bg-white/92 backdrop-blur-xl border-l border-t-2 border-t-[#0D47A1] border-l-[#90CAF9]/40 flex flex-col overflow-y-auto shadow-2xl"
+        className="fixed inset-y-0 right-0 z-[400] w-full max-w-[340px] bg-white/92 backdrop-blur-xl border-l border-t-2 border-t-[#0D47A1] border-l-[#90CAF9]/40 flex flex-col overflow-y-auto overscroll-contain shadow-2xl"
+        style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
         initial={{ x: '100%' }}
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
@@ -95,7 +96,7 @@ export function MobileNavigation({ onClose, navItems }: MobileNavigationProps) {
         </div>
 
         {/* Main nav categories */}
-        <nav className="flex-1 px-6 py-6" aria-label="Mobile navigation">
+        <nav className="flex-1 px-6 py-6"         aria-label="Site navigation">
           <div className="mb-5">
             <span className="gc-badge gc-badge-garnet text-[0.5625rem]">Categories</span>
           </div>

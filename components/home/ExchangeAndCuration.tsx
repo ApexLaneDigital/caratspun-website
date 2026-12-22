@@ -35,7 +35,7 @@ export function ExchangeAndCuration() {
           <span className="absolute inset-0 bg-gradient-to-r from-[#27120f]/75 via-[#351b14]/35 to-transparent" aria-hidden="true" />
           <span className="absolute inset-0 flex flex-col items-center justify-center text-center text-white">
             <span className="font-display text-2xl drop-shadow sm:text-4xl">Give your gold a new story</span>
-            <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-[#3B1012] transition group-hover:bg-[#B8975A] group-hover:text-white">
+            <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#FFFEFC] px-6 py-3 text-sm font-medium text-[#3B1012] transition group-hover:bg-[#B8975A] group-hover:text-white">
               Explore the Exchange <ArrowRight size={16} />
             </span>
           </span>

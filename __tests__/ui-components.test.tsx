@@ -4,6 +4,7 @@ import { createRoot, Root } from 'react-dom/client';
 import { CookieBanner } from '../components/ui/CookieBanner';
 import { StickyMobileCTA } from '../components/layout/StickyMobileCTA';
 import { CartContext } from '../components/providers/CartProvider';
+import { DiamondStyling } from '../components/home/DiamondStyling';
 
 // Mock Next Link
 jest.mock('next/link', () => {
@@ -190,5 +191,60 @@ describe('StickyMobileCTA Component', () => {
     });
 
     expect(mockOpenCart).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('DiamondStyling carousel', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+
+  afterEach(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+    jest.useRealTimers();
+  });
+
+  it('renders each photo once and advances to the next slide automatically', async () => {
+    await act(async () => {
+      root.render(<DiamondStyling />);
+    });
+
+    const track = container.querySelector('[aria-label="Diamond styling inspiration"]') as HTMLDivElement;
+    Object.defineProperty(track, 'scrollTo', { value: jest.fn() });
+
+    expect(container.querySelectorAll('[aria-roledescription="slide"]')).toHaveLength(5);
+    expect(container.querySelector('a[aria-current="true"]')?.getAttribute('href')).toBe('/shop?material=diamond');
+
+    await act(async () => {
+      jest.advanceTimersByTime(1500);
+    });
+
+    expect(container.querySelector('a[aria-current="true"]')?.getAttribute('href')).toBe('/shop?type=necklaces');
+  });
+
+  it('continues rotating while hovered', async () => {
+    await act(async () => {
+      root.render(<DiamondStyling />);
+    });
+
+    const track = container.querySelector('[aria-label="Diamond styling inspiration"]') as HTMLDivElement;
+    Object.defineProperty(track, 'scrollTo', { value: jest.fn() });
+
+    await act(async () => {
+      track.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      jest.advanceTimersByTime(1500);
+    });
+
+    expect(container.querySelector('a[aria-current="true"]')?.getAttribute('href')).toBe('/shop?type=necklaces');
   });
 });
