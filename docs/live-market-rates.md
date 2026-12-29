@@ -4,8 +4,8 @@ The website reads `market_rates/current` with a Firestore `onSnapshot()` listene
 
 ## Sources and units
 
-- Gold and silver use GoldAPI `XAU/AED` and `XAG/AED`. GoldAPI quotes a troy-ounce spot price; the scripts divide by 31.1034768 to store AED per gram. Gold is labelled 24K spot and silver is labelled spot.
-- GoldAPI currently documents 150 shared requests per calendar month on its free plan. The 15-minute schedule would require roughly 5,760 requests per 30 days, so the script reserves no more than 150 requests monthly (two per fetch) and spaces fetches at least 9 hours 36 minutes apart. After the cap, it keeps each last valid price and writes an error status. Under this cap, successful updates can happen about 75 times per month, not every 15 minutes. A paid provider tier would be needed to meet the source-request cadence literally.
+- Gold and silver use the goldApi.dev live price endpoint with `X-API-Key` authentication: XAU/AED/24 and XAG/AED. The response includes an AED-per-gram value and ISO timestamp, which the updater validates and stores. Gold is labelled 24K spot and silver is labelled spot. The public rate cards link to goldApi.dev for attribution as required by its free-plan terms.
+- goldApi.dev documents 100 requests per hour on its free plan. The scheduled workflow makes two calls every 15 minutes (about eight calls per hour), so the requested cadence fits within that published allowance. Scheduled runs can still be delayed or skipped by GitHub Actions.
 - CaratAtlas documents a public, no-key price API and CC BY 4.0 commercial reuse. The stored benchmark is 1.00 ct, natural G/VS2, round; it is a market benchmark, not a retail quote or an appraisal. Attribution, link, and benchmark date are shown on the card.
 - CaratAtlas returns USD per carat. The daily job reads the direct USD/AED quote and update timestamp from the Central Bank of the UAE and computes `USD per carat × AED per USD`. It rejects invalid or older-than-five-day FX readings.
 
