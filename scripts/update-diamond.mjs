@@ -19,6 +19,36 @@ function getDb() {
   return getFirestore(getApps()[0], process.env.FIRESTORE_DATABASE_ID || 'default');
 }
 
+function dubaiDateAndHour(value) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dubai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(value)).map(({ type, value: part }) => [type, part]));
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) };
+}
+
+async function shouldSkipDiamondRequest(db) {
+  const now = new Date();
+  const nowInDubai = dubaiDateAndHour(now);
+  if (process.env.GITHUB_EVENT_NAME === 'schedule' && nowInDubai.hour < 11) {
+    console.log('Diamond source window starts at 11:00 GST; skipping this midnight schedule tick.');
+    return true;
+  }
+
+  const current = await db.doc('market_rates/current').get();
+  const diamond = current.data()?.diamond;
+  const lastChecked = Date.parse(diamond?.checkedAt || '');
+  if (diamond?.status === 'available' && Number.isFinite(lastChecked) && dubaiDateAndHour(lastChecked).date === nowInDubai.date) {
+    console.log('CaratAtlas already provided a valid benchmark today; skipping the duplicate hourly fetch.');
+    return true;
+  }
+  return false;
+}
+
 function fetchCbuAeUsdAed() {
   const curl = spawnSync(process.platform === 'win32' ? 'curl.exe' : 'curl', [
     '--fail', '--silent', '--show-error', '--location', '--max-time', String(TIMEOUT_MS / 1000),
@@ -47,6 +77,7 @@ async function update() {
   const db = getDb();
   const doc = db.doc('market_rates/current');
   try {
+    if (await shouldSkipDiamondRequest(db)) return;
     const params = new URLSearchParams({ carat: '1', colour: 'G', clarity: 'VS2', shape: 'round', currency: 'USD' });
     const response = await fetch(`https://caratatlas.com/api/v1/price?${params}`, {
       headers: { Accept: 'application/json' },
