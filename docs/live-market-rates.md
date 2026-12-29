@@ -5,7 +5,7 @@ The website reads `market_rates/current` with a Firestore `onSnapshot()` listene
 ## Sources and units
 
 - Gold and silver use the goldApi.dev live price endpoint with `X-API-Key` authentication: XAU/AED/24 and XAG/AED. The response includes an AED-per-gram value and ISO timestamp, which the updater validates and stores. Gold is labelled 24K spot and silver is labelled spot. The public rate cards link to goldApi.dev for attribution as required by its free-plan terms.
-- goldApi.dev documents 100 requests per hour on its free plan. The scheduled workflow makes two calls every 15 minutes (about eight calls per hour), so the requested cadence fits within that published allowance. Scheduled runs can still be delayed or skipped by GitHub Actions.
+- goldApi.dev documents 100 requests per hour on its free plan. The metals workflow makes two calls each hour from 11:00 through 23:00 GST and once at midnight GST (28 calls per day). Scheduled runs can still be delayed or skipped by GitHub Actions.
 - CaratAtlas documents a public, no-key price API and CC BY 4.0 commercial reuse. The stored benchmark is 1.00 ct, natural G/VS2, round; it is a market benchmark, not a retail quote or an appraisal. Attribution, link, and benchmark date are shown on the card.
 - CaratAtlas returns USD per carat. The daily job reads the direct USD/AED quote and update timestamp from the Central Bank of the UAE and computes `USD per carat × AED per USD`. It rejects invalid or older-than-five-day FX readings.
 
@@ -29,9 +29,9 @@ No `DIAMOND_API_KEY` or `EXCHANGE_RATE_API_KEY` is currently needed. Grant the s
 
 Apply `firestore.rules` so browser clients can read current rates and history but cannot write them. `market_rates/_usage_YYYY-MM` is private by the default deny rule.
 
-The gold/silver workflow is scheduled every 15 minutes. The diamond workflow is scheduled daily at 03:17 UTC (07:17 Asia/Dubai). GitHub scheduled workflows can be delayed during high load, and runs are not guaranteed at an exact minute. Manual runs are available through `workflow_dispatch`.
+The gold/silver workflow is scheduled hourly from 07:00 through 20:00 UTC (11:00 through midnight Asia/Dubai). The diamond workflow runs daily at 07:00 UTC (11:00 Asia/Dubai), because CaratAtlas publishes a daily benchmark and says once-daily polling is enough. GitHub scheduled workflows can be delayed during high load, and runs are not guaranteed at an exact minute. Manual runs are available through `workflow_dispatch`.
 
-Standard GitHub-hosted runners are free for public repositories. Private repositories draw from the account plan's included Actions compute allowance; GitHub Free currently includes 2,000 Linux minutes per month, and excess usage can be billed if billing is enabled. At a minimum one-minute charge per invocation, the 15-minute workflow alone could consume about 2,880 minutes in a 30-day month, before the daily workflow. Keep the repository public for free standard runners, or account for the private-repository allowance and set an Actions spending limit. [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+Standard GitHub-hosted runners are free for public repositories. This schedule starts 14 metals runs and one diamond run per day, about 450 minimum billed minutes per month if run in a private repository. Private repositories draw from the account plan's included Actions compute allowance; check current limits and spending controls before relying on them. [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 
 Firebase Spark has no-cost Firestore quotas (currently 50,000 reads and 20,000 writes per day, 1 GiB stored data, and 10 GiB monthly egress for the eligible database). When a Spark quota is exceeded, that product is shut off for the rest of the applicable period; no automatic paid overage is enabled. See [Firebase plans](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) and [Firestore pricing](https://firebase.google.com/docs/firestore/pricing).
 
