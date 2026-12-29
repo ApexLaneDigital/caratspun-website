@@ -51,7 +51,11 @@ function getFirebaseApp(): FirebaseApp {
 
 export const app: FirebaseApp = getFirebaseApp();
 export const auth: Auth = getAuth(app);
-export const db: Firestore = getFirestore(app);
+// The CaratSpun project uses a named Firestore database whose ID is `default`.
+export const db: Firestore = getFirestore(
+  app,
+  process.env.NEXT_PUBLIC_FIRESTORE_DATABASE_ID || 'default',
+);
 export const storage: FirebaseStorage = getStorage(app);
 
 // Lazy analytics — browser only, never server

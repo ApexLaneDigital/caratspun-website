@@ -56,6 +56,17 @@ service cloud.firestore {
     match /events/{id} { allow read: if true; }
     match /stores/{id} { allow read: if true; }
 
+    // Publicly readable market snapshots and history. Only trusted server
+    // credentials (GitHub Actions) can write these documents.
+    match /market_rates/current {
+      allow read: if true;
+      allow write: if false;
+      match /history/{recordId} {
+        allow read: if true;
+        allow write: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { HeroSection } from '@/components/home/HeroSection';
 import { QuickDiscovery } from '@/components/home/QuickDiscovery';
+import { LiveRatesSection } from '@/components/rates/LiveRatesSection';
 import { NewArrivalsPromo } from '@/components/home/NewArrivalsPromo';
 import { DiamondStyling } from '@/components/home/DiamondStyling';
 import { CaratSpunAssurance } from '@/components/home/CaratSpunAssurance';
@@ -63,6 +64,7 @@ export default function HomePage() {
       {/* Hero — full viewport */}
       <HeroSection />
       <QuickDiscovery />
+      <LiveRatesSection />
 
       {/* Full image banner */}
       <section

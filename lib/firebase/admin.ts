@@ -57,6 +57,9 @@ function getAdminApp(): App {
 // ─── Exported Admin Services ─────────────────────────────────────────────────
 
 export const adminApp: App = getAdminApp();
-export const adminDb: Firestore = getFirestore(adminApp);
+export const adminDb: Firestore = getFirestore(
+  adminApp,
+  process.env.FIRESTORE_DATABASE_ID || "default",
+);
 export const adminAuth: Auth = getAuth(adminApp);
 export const adminStorage: Storage = getStorage(adminApp);
