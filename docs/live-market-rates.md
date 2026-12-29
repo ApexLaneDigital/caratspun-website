@@ -21,9 +21,9 @@ Add repository Actions secrets:
 
 Enable the metals workflow by setting the Actions variable `METALS_RATE_UPDATES_ENABLED` to `true` after `GOLD_API_KEY` is populated. The workflow stays skipped by default so missing credentials do not consume a private repository's runner allowance.
 
-Before running either workflow, make the Firebase project IDs match. `lib/firebase/client.ts` falls back to `goldencraft-b89ac`, and `.firebaserc` is configured to that verified CaratSpun project. The project's Firestore database ID is literally `default` (without parentheses), so the web and Admin SDKs set their database IDs to `default`. The workflow’s `FIREBASE_PROJECT_ID` and the deployed site’s `NEXT_PUBLIC_FIREBASE_PROJECT_ID` must identify the same project. Deploy `firestore.rules` to that same project and database.
+The custom Hosting domain is attached to the `caratspun-web` Firebase project (`.firebaserc`). The storefront's Firebase client and rate updater use the `goldencraft-b89ac` Firestore project, whose database ID is literally `default` (without parentheses). Keep `FIREBASE_PROJECT_ID` and the deployed site's `NEXT_PUBLIC_FIREBASE_PROJECT_ID` set to `goldencraft-b89ac`, and deploy `firestore.rules` to that project/database. Hosting deploys must target `caratspun-web`.
 
-The GoldAPI key pasted into the conversation should be revoked and replaced before adding a fresh value as `GOLD_API_KEY`. The current `.env.local` and `.env` files are absent, and the dedicated Firebase service-account JSON has not been provided or created, so those credentials still need to be provisioned and added to GitHub Actions Secrets.
+The GoldAPI key pasted into the conversation should be revoked and replaced before adding a fresh value as `GOLD_API_KEY`.
 
 No `DIAMOND_API_KEY` or `EXCHANGE_RATE_API_KEY` is currently needed. Grant the service account the minimum Firestore data role needed to read and write these documents (Google Cloud predefined role `Cloud Datastore User`, `roles/datastore.user`, is the narrowest applicable predefined role; use a custom role if the project administer can restrict it further). Do not use a project owner credential. Firebase Admin SDK bypasses Firestore Security Rules, so server credentials must remain private.
 
